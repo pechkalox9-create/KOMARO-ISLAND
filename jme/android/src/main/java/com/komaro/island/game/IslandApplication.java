@@ -44,7 +44,7 @@ public final class IslandApplication extends SimpleApplication {
         if(cam!=null)updateCamera();
     }
     public void rotateView(float dx,float dy){
-        yaw-=dx*.0045f;pitch=FastMath.clamp(pitch-dy*.0035f,-1.15f,.45f);
+        yaw+=dx*.0045f;pitch=FastMath.clamp(pitch-dy*.0035f,-1.15f,.45f);
     }
 
     @Override public void simpleInitApp(){
