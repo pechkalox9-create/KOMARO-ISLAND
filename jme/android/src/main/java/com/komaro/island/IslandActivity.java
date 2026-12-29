@@ -50,6 +50,7 @@ public final class IslandActivity extends FragmentActivity {
             @Override public void chooseServer(String id,String name){selectServer(id,name);}
             @Override public void play(){enterWorld();}
             @Override public void buy(String item){purchase(item);}
+            @Override public void equip(String item){equip(item);}
             @Override public void refresh(){refreshData();}
         });
         root.addView(menu,new FrameLayout.LayoutParams(-1,-1));
@@ -134,7 +135,7 @@ public final class IslandActivity extends FragmentActivity {
             JSONObject body=new JSONObject();body.put("serverId",selectedServer);body.put("itemId",item);
             GameApi.call(apiUrl,"/api/player/equip","POST",body,token,selectedServer,(result,error)->runOnUiThread(()->{
                 if(error!=null){menu.showMessage("Не удалось надеть предмет: "+error);return;}
-                menu.showMessage("КОСМЕТИКА НАДЕТА");loadPlayer();
+                selectedSkin=item;menu.showMessage("КОСМЕТИКА НАДЕТА");loadPlayer();
             }));
         }catch(Exception e){menu.showMessage("Ошибка экипировки.");}
     }
