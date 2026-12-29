@@ -36,7 +36,12 @@ jobs:
       - name: Import and validate project
         run: godot --headless --editor --path godot --quit
       - name: Install Android build template
-        run: godot --headless --editor --path godot --install-android-build-template --quit
+        run: |
+          set -euxo pipefail
+          mkdir -p godot/android/build
+          unzip -q "$HOME/.local/share/godot/export_templates/4.4.1.stable/android_source.zip" -d godot/android/build
+          find godot/android/build -maxdepth 3 -type f | head -40
+          test -f godot/android/build/build.gradle
       - name: Export Android APK
         run: |
           mkdir -p build
