@@ -35,6 +35,8 @@ jobs:
           godot --version
       - name: Import and validate project
         run: godot --headless --editor --path godot --quit
+      - name: Install Android build template
+        run: godot --headless --editor --path godot --install-android-build-template --quit
       - name: Export Android APK
         run: |
           mkdir -p build
