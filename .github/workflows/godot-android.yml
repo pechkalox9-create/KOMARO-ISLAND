@@ -1,0 +1,41 @@
+name: Build native Godot Android APK
+
+on:
+  push:
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-android.yml"
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Godot 4.4.1 and export templates
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          sudo install /tmp/godot/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/* "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+          godot --version
+      - name: Import and validate project
+        run: godot --headless --editor --path godot --quit
+      - name: Export Android APK
+        run: |
+          mkdir -p build
+          godot --headless --path godot --export-debug "Android" build/KOMARO-ISLAND-debug.apk
+      - name: Upload native APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: KOMARO-ISLAND-Godot-Android-APK
+          path: build/KOMARO-ISLAND-debug.apk
+          if-no-files-found: error
+          retention-days: 14
