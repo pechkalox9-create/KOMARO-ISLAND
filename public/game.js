@@ -370,9 +370,10 @@ function release() { pointer = null; stick.x = 0; stick.y = 0; nub.style.transfo
 stickEl.addEventListener('pointerup', release);
 stickEl.addEventListener('pointercancel', release);
 
+const GAME_SERVER_URL = 'wss://komaro-island-server.onrender.com';
+
 function connect() {
-  const protocol = location.protocol === 'https:' ? 'wss://' : 'ws://';
-  socket = new WebSocket(protocol + location.host);
+  socket = new WebSocket(GAME_SERVER_URL);
   socket.onopen = () => {
     $('net').textContent = '● ONLINE';
     if (joined) socket.send(JSON.stringify({ type: 'join', name: sessionName, adminKey: sessionKey }));
