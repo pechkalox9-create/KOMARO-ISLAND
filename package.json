@@ -1,13 +1,20 @@
 {
   "name": "komaro-island",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
-  "description": "Original mobile-first 3D online survival prototype",
+  "description": "Original mobile-first 3D online survival game",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "android:prepare": "node scripts/prepare-web.mjs",
+    "android:sync": "npm run android:prepare && npx cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^6.2.1",
+    "@capacitor/core": "^6.2.1",
     "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.1"
   }
 }
