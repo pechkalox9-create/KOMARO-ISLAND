@@ -476,11 +476,11 @@ function drawMap() {
   ctx.save();
   ctx.beginPath(); ctx.arc(center, center, radius, 0, Math.PI * 2); ctx.clip();
   const zones = [
+    [0, 0, 0.52, '#68834d'],
     [-0.23, -0.29, 0.31, '#d0d9d4'],
     [0.26, 0.02, 0.31, '#b9a06b'],
     [-0.27, 0.29, 0.32, '#3c7049'],
-    [0.25, 0.34, 0.25, '#66764e'],
-    [0, 0, 0.52, '#68834d']
+    [0.25, 0.34, 0.25, '#66764e']
   ];
   for (const zone of zones) {
     ctx.beginPath(); ctx.arc(center + zone[0] * size, center + zone[1] * size, zone[2] * size, 0, Math.PI * 2);
