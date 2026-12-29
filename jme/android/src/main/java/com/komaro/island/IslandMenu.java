@@ -20,7 +20,8 @@ public final class IslandMenu extends FrameLayout {
         void auth(String email,String username,String password,boolean register,String apiUrl);
         void chooseServer(String id,String name);
         void play();
-        void buy(String itemId);\n        void equip(String itemId);
+        void buy(String itemId);
+        void equip(String itemId);
         void refresh();
     }
     private final Actions actions;
