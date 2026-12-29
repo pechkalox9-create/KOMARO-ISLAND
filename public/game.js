@@ -3,19 +3,25 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const $ = id => document.getElementById(id);
 const root = $('world');
 const WORLD = 800;
+const WORLD_DISPLAY = 2300;
 const HALF = WORLD / 2;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9db9bb);
 scene.fog = new THREE.Fog(0x9db9bb, 260, 850);
-const camera = new THREE.PerspectiveCamera(68, innerWidth / innerHeight, 0.1, 1200);
+const camera = new THREE.PerspectiveCamera(78, innerWidth / innerHeight, 0.1, 3500);
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.1));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setSize(innerWidth, innerHeight);
 root.appendChild(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xdff4ff, 0x53634b, 1.9));
 const sun = new THREE.DirectionalLight(0xffedc9, 2.1);
 sun.position.set(-180, 300, 120);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = -500; sun.shadow.camera.right = 500; sun.shadow.camera.top = 500; sun.shadow.camera.bottom = -500;
 scene.add(sun);
 
 const mat = (color, roughness = 1) => new THREE.MeshStandardMaterial({ color, roughness });
@@ -371,6 +377,7 @@ stickEl.addEventListener('pointerup', release);
 stickEl.addEventListener('pointercancel', release);
 
 const GAME_SERVER_URL = 'wss://komaro-island-server.onrender.com';
+const localSettings = { cameraSway: true, sensitivity: 1, volume: 65, quality: 'low', fov: 78 };
 
 function connect() {
   socket = new WebSocket(GAME_SERVER_URL);
@@ -543,8 +550,9 @@ function frame(now) {
     player.position.y += vy * dt;
     if (player.position.y <= ground) { player.position.y = ground; vy = 0; grounded = true; }
   }
-  camera.position.set(player.position.x, player.position.y + 13, player.position.z + 24);
-  camera.lookAt(player.position.x, player.position.y + 2, player.position.z - 10);
+  const sway = localSettings.cameraSway ? Math.sin(now * 0.008) * Math.min(0.035, length * 0.035) : 0;
+  camera.position.set(player.position.x, player.position.y + 2.15 + sway, player.position.z);
+  camera.rotation.set(0, player.rotation.y + Math.PI, 0);
   if (now - lastSend > 100) { sendMove(); lastSend = now; }
   if (!$('mapOverlay').hidden && now % 250 < 18) drawMap();
   renderer.render(scene, camera);
@@ -557,3 +565,16 @@ addEventListener('resize', () => {
   renderer.setSize(innerWidth, innerHeight);
 });
 toast('Огромный остров 800 × 800 · исследуй биомы');
+
+const panelIds=['inventoryPanel','serversPanel','settingsPanel'];
+function openPanel(id){for(const p of panelIds) $(p).hidden=p!==id;}
+$('inventoryBtn').onclick=()=>{$('invWood').textContent=wood;$('invStone').textContent=stone;openPanel('inventoryPanel');};
+$('serversBtn').onclick=()=>openPanel('serversPanel');
+$('settingsBtn').onclick=()=>openPanel('settingsPanel');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).hidden=true);
+$('buyForest').onclick=()=>$('shopNote').textContent='Лесной образ: предварительный просмотр. Покупки появятся после серверных аккаунтов.';
+$('buySand').onclick=()=>$('shopNote').textContent='Песочный образ: предварительный просмотр. Покупки появятся после серверных аккаунтов.';
+function loadLocalSettings(){try{Object.assign(localSettings,JSON.parse(localStorage.getItem('komaro-settings')||'{}'));}catch(_){} $('quality').value=localSettings.quality;$('lookSensitivity').value=localSettings.sensitivity;$('cameraSway').checked=localSettings.cameraSway;$('volume').value=localSettings.volume;$('fov').value=localSettings.fov;camera.fov=Number(localSettings.fov);camera.updateProjectionMatrix();}
+loadLocalSettings();
+$('saveSettings').onclick=()=>{localSettings.quality=$('quality').value;localSettings.sensitivity=Number($('lookSensitivity').value);localSettings.cameraSway=$('cameraSway').checked;localSettings.volume=Number($('volume').value);localSettings.fov=Number($('fov').value);camera.fov=localSettings.fov;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,localSettings.quality==='high'?1.5:localSettings.quality==='medium'?1.2:0.85));try{localStorage.setItem('komaro-settings',JSON.stringify(localSettings));}catch(_){}toast('Настройки сохранены');};
+let lookPointer=null,lastLookX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*0.35){lookPointer=e.pointerId;lastLookX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);}});renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer===e.pointerId){const dx=e.clientX-lastLookX;lastLookX=e.clientX;player.rotation.y-=dx*0.006*localSettings.sensitivity;}});function stopLook(e){if(lookPointer===e.pointerId)lookPointer=null;}renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.addEventListener('pointercancel',stopLook);
