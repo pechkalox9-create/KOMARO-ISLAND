@@ -23,7 +23,7 @@ public final class IslandActivity extends FragmentActivity {
     private IslandApplication game;
     private ControlOverlay controls;
     private IslandMenu menu;
-    private String apiUrl="", token="", username="", selectedServer="eu-01", selectedServerName="EUROPE 01";
+    private String apiUrl="", token="", username="", selectedServer="eu-01", selectedServerName="EUROPE 01", selectedSkin="default";
     private final Handler handler=new Handler(Looper.getMainLooper());
     private final Runnable autosave=new Runnable(){@Override public void run(){savePlayer();handler.postDelayed(this,30000);}};
 
@@ -152,7 +152,7 @@ public final class IslandActivity extends FragmentActivity {
         if(token.isEmpty()||apiUrl.isEmpty()||game==null)return;
         try{
             JSONObject body=new JSONObject();body.put("serverId",selectedServer);
-            body.put("x",game.getPlayerX());body.put("z",game.getPlayerZ());body.put("selectedSkin","default");
+            body.put("x",game.getPlayerX());body.put("z",game.getPlayerZ());body.put("selectedSkin",selectedSkin);
             GameApi.call(apiUrl,"/api/player/state","POST",body,token,selectedServer,(result,error)->{});
         }catch(Exception ignored){}
     }
