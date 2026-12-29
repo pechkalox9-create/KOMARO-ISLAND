@@ -32,7 +32,8 @@ public final class ServerMain {
         route(server, "/api/auth/register", "POST", x -> register(x));
         route(server, "/api/auth/login", "POST", x -> login(x));
         route(server, "/api/player", "GET", x -> player(x));
-        route(server, "/api/player/state", "POST", x -> saveState(x));\n        route(server, "/api/player/equip", "POST", x -> equip(x));
+        route(server, "/api/player/state", "POST", x -> saveState(x));
+        route(server, "/api/player/equip", "POST", x -> equip(x));
         route(server, "/api/shop/catalog", "GET", x -> catalog());
         route(server, "/api/shop/buy", "POST", x -> buy(x));
         server.setExecutor(Executors.newFixedThreadPool(8));
