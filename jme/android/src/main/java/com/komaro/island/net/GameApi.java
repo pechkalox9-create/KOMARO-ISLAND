@@ -17,7 +17,7 @@ public final class GameApi {
             HttpURLConnection c=null;
             try {
                 String root=base==null?"":base.trim().replaceAll("/+$","");
-                if(!root.startsWith("https://")&&!root.startsWith("http://"))throw new IOException("Укажи адрес API с https://");
+                if(!root.startsWith("https://"))throw new IOException("Для защиты аккаунта нужен HTTPS-адрес API");
                 c=(HttpURLConnection)new URL(root+path).openConnection();
                 c.setRequestMethod(method);c.setConnectTimeout(7000);c.setReadTimeout(7000);
                 c.setRequestProperty("Accept","application/json");
