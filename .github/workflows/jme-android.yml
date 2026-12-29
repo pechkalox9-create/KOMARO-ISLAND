@@ -38,8 +38,9 @@ jobs:
             sleep 1
           done
           curl -fsS http://127.0.0.1:8090/api/servers >/tmp/servers.json
-          REGISTER=$(curl -fsS -X POST http://127.0.0.1:8090/api/auth/register -H 'Content-Type: application/json' -d '{"email":"ci@example.com","username":"ci_runner","password":"K0maro-Test-Pass-2026"}')
-          TOKEN=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])' <<< "$REGISTER")
+          curl -fsS -X POST http://127.0.0.1:8090/api/auth/register -H 'Content-Type: application/json' -d '{"email":"ci@example.com","username":"ci_runner","password":"K0maro-Test-Pass-2026"}' >/dev/null
+          LOGIN=$(curl -fsS -X POST http://127.0.0.1:8090/api/auth/login -H 'Content-Type: application/json' -d '{"email":"ci@example.com","password":"K0maro-Test-Pass-2026"}')
+          TOKEN=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])' <<< "$LOGIN")
           curl -fsS http://127.0.0.1:8090/api/player -H "Authorization: Bearer $TOKEN" -H "X-KOMARO-SERVER: eu-01" >/tmp/player-before.json
           curl -fsS -X POST http://127.0.0.1:8090/api/player/state -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"serverId":"eu-01","x":125.5,"z":-84.25,"selectedSkin":"default"}' >/dev/null
           curl -fsS -X POST http://127.0.0.1:8090/api/shop/buy -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"serverId":"eu-01","itemId":"moss"}' >/dev/null
