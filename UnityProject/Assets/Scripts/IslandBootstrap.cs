@@ -81,7 +81,7 @@ public sealed class IslandBootstrap : MonoBehaviour
         holder.transform.SetParent(parent, false);
         var mesh = GameObject.CreatePrimitive(type).GetComponent<MeshFilter>().sharedMesh;
         var material = MakeMaterial(trees ? new Color(.12f,.25f,.12f) : new Color(.32f,.33f,.32f));
-        var matrices = new Matrix4x4[count];
+        var combines = new System.Collections.Generic.List<CombineInstance>(count);
         int placed = 0, attempts = 0;
         while (placed < count && attempts++ < count * 8)
         {
@@ -91,7 +91,7 @@ public sealed class IslandBootstrap : MonoBehaviour
             float y = Mathf.PerlinNoise((x/islandSize+4f)*2.8f,(z/islandSize+4f)*2.8f)*18f;
             if (trees && y < 5f) continue;
             Vector3 scale = trees ? new Vector3(2.4f,Random.Range(5f,9f),2.4f) : Vector3.one*Random.Range(2f,5f);
-            matrices[placed++] = Matrix4x4.TRS(new Vector3(x,y,z),Quaternion.Euler(0,Random.Range(0,360),0),scale);
+            var transformMatrix = Matrix4x4.TRS(new Vector3(x,y,z),Quaternion.Euler(0,Random.Range(0,360),0),scale);\n            combines.Add(new CombineInstance { mesh = mesh, transform = transformMatrix });\n            placed++;
         }
         for (int i=0;i<placed;i+=1023)
         {
