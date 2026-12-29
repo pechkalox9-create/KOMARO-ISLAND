@@ -26,7 +26,7 @@ public final class IslandMenu extends FrameLayout {
     private boolean registerMode=true;
     private String currentPage="HOME", serverName="EUROPE 01", selectedServer="eu-01", playerName="";
     private JSONArray servers=new JSONArray(), inventory=new JSONArray(), catalog=new JSONArray();
-    private int currency=1000;
+    private int currency=1000;\n    private String selectedSkin="default";
 
     public IslandMenu(Context c,Actions a){super(c);actions=a;setBackgroundColor(bg);showAuth();}
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
@@ -150,7 +150,7 @@ public final class IslandMenu extends FrameLayout {
         for(int i=0;i<inventory.length();i++){
             String id=inventory.optString(i);LinearLayout card=row();card.setPadding(dp(8),dp(5),dp(8),dp(5));card.setBackground(shape(panel,Color.rgb(53,65,57)));
             TextView label=text(id.toUpperCase().replace('_',' '),10,ink,true);card.addView(label,new LinearLayout.LayoutParams(0,dp(32),1));
-            card.addView(text(id.equals("default")?"EQUIPPED":"OWNED",8,accent,true));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(5);c.addView(card,p);
+            card.addView(button(id.equals(selectedSkin)?"НАДЕТО":"НАДЕТЬ",()->{if(!id.equals(selectedSkin))actions.equip(id);},!id.equals(selectedSkin)));LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(-1,-2);p.bottomMargin=dp(5);c.addView(card,p);
         }
         c.addView(button("ОТКРЫТЬ МАГАЗИН",()->{currentPage="STORE";actions.refresh();shell();},true));
     }
