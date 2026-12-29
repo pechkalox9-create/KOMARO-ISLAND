@@ -2,7 +2,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 
 const $ = id => document.getElementById(id);
 const root = $('world');
-const WORLD = 800;
+const WORLD = 800; // игровой прототип; расширение до 2300 м требует синхронного обновления сервера и координат
 const WORLD_DISPLAY = 2300;
 const HALF = WORLD / 2;
 const scene = new THREE.Scene();
@@ -278,6 +278,25 @@ body.position.y = 1.2;
 head.position.y = 2.5;
 player.add(body, head);
 scene.add(player);
+player.visible = false; // локальная модель скрыта в режиме от первого лица
+// Простая модель рук от первого лица — без сторонних игровых ассетов.
+const arms = new THREE.Group();
+const sleeveMat = mat(0x394b3d);
+const gloveMat = mat(0x76604a);
+const armGeo = new THREE.CapsuleGeometry(0.16, 0.62, 4, 8);
+const leftArm = new THREE.Mesh(armGeo, sleeveMat);
+const rightArm = new THREE.Mesh(armGeo, sleeveMat);
+leftArm.position.set(-0.48, -0.48, -0.78);
+rightArm.position.set(0.48, -0.48, -0.78);
+leftArm.rotation.z = -0.28;
+rightArm.rotation.z = 0.28;
+const leftGlove = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), gloveMat);
+const rightGlove = leftGlove.clone();
+leftGlove.position.set(-0.43, -0.75, -0.92);
+rightGlove.position.set(0.43, -0.75, -0.92);
+arms.add(leftArm, rightArm, leftGlove, rightGlove);
+camera.add(arms);
+scene.add(camera);
 const spawn = { x: -245, z: 250 };
 player.position.set(spawn.x, heightAt(spawn.x, spawn.z), spawn.z);
 
@@ -359,7 +378,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 
-let pointer = null;
+let pointer = null;\nlet cameraPitch = 0;
 const stickEl = $('stick'), nub = $('nub');
 stickEl.addEventListener('pointerdown', e => { pointer = e.pointerId; stickEl.setPointerCapture(pointer); drag(e); });
 stickEl.addEventListener('pointermove', e => { if (pointer === e.pointerId) drag(e); });
@@ -550,9 +569,9 @@ function frame(now) {
     player.position.y += vy * dt;
     if (player.position.y <= ground) { player.position.y = ground; vy = 0; grounded = true; }
   }
-  const sway = localSettings.cameraSway ? Math.sin(now * 0.008) * Math.min(0.035, length * 0.035) : 0;
+  const sway = localSettings.cameraSway && length > 0.05 ? Math.sin(now * 0.008) * Math.min(0.035, length * 0.035) : 0;\n  arms.position.y = localSettings.cameraSway ? Math.sin(now * 0.008) * 0.012 : 0;
   camera.position.set(player.position.x, player.position.y + 2.15 + sway, player.position.z);
-  camera.rotation.set(0, player.rotation.y + Math.PI, 0);
+  camera.rotation.order = 'YXZ';\n  camera.rotation.set(cameraPitch, player.rotation.y + Math.PI, 0);
   if (now - lastSend > 100) { sendMove(); lastSend = now; }
   if (!$('mapOverlay').hidden && now % 250 < 18) drawMap();
   renderer.render(scene, camera);
@@ -564,7 +583,7 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
 });
-toast('Огромный остров 800 × 800 · исследуй биомы');
+toast('KOMARO ISLAND · вид от первого лица');
 
 const panelIds=['inventoryPanel','serversPanel','settingsPanel'];
 function openPanel(id){for(const p of panelIds) $(p).hidden=p!==id;}
@@ -577,4 +596,4 @@ $('buySand').onclick=()=>$('shopNote').textContent='Песочный образ:
 function loadLocalSettings(){try{Object.assign(localSettings,JSON.parse(localStorage.getItem('komaro-settings')||'{}'));}catch(_){} $('quality').value=localSettings.quality;$('lookSensitivity').value=localSettings.sensitivity;$('cameraSway').checked=localSettings.cameraSway;$('volume').value=localSettings.volume;$('fov').value=localSettings.fov;camera.fov=Number(localSettings.fov);camera.updateProjectionMatrix();}
 loadLocalSettings();
 $('saveSettings').onclick=()=>{localSettings.quality=$('quality').value;localSettings.sensitivity=Number($('lookSensitivity').value);localSettings.cameraSway=$('cameraSway').checked;localSettings.volume=Number($('volume').value);localSettings.fov=Number($('fov').value);camera.fov=localSettings.fov;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,localSettings.quality==='high'?1.5:localSettings.quality==='medium'?1.2:0.85));try{localStorage.setItem('komaro-settings',JSON.stringify(localSettings));}catch(_){}toast('Настройки сохранены');};
-let lookPointer=null,lastLookX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*0.35){lookPointer=e.pointerId;lastLookX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);}});renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer===e.pointerId){const dx=e.clientX-lastLookX;lastLookX=e.clientX;player.rotation.y-=dx*0.006*localSettings.sensitivity;}});function stopLook(e){if(lookPointer===e.pointerId)lookPointer=null;}renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.addEventListener('pointercancel',stopLook);
+let lookPointer=null,lastLookX=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'&&e.clientX>innerWidth*0.35){lookPointer=e.pointerId;lastLookX=e.clientX;renderer.domElement._lookY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId);}});renderer.domElement.addEventListener('pointermove',e=>{if(lookPointer===e.pointerId){const dx=e.clientX-lastLookX;lastLookX=e.clientX;player.rotation.y-=dx*0.006*localSettings.sensitivity;cameraPitch=clamp(cameraPitch-(e.clientY-(renderer.domElement._lookY??e.clientY))*0.004*localSettings.sensitivity,-1.25,1.25);renderer.domElement._lookY=e.clientY;}});function stopLook(e){if(lookPointer===e.pointerId)lookPointer=null;}renderer.domElement.addEventListener('pointerup',stopLook);renderer.domElement.addEventListener('pointercancel',stopLook);
