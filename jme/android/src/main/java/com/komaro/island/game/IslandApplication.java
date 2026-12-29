@@ -33,6 +33,8 @@ public final class IslandApplication extends SimpleApplication {
     private Material groundMat,waterMat,leafMat,trunkMat,stoneMat,ironMat,sulfurMat,copperMat,caveMat,grassMat;
     private Node vegetation;
     private DirectionalLight sun;
+    private final java.util.ArrayList<Geometry> animatedCrowns=new java.util.ArrayList<>();
+    private float worldClock;
 
     public void setMove(float x,float y){moveX=x;moveY=y;}
     public void setPaused(boolean value){paused=value;setMove(0,0);}
@@ -79,6 +81,7 @@ public final class IslandApplication extends SimpleApplication {
 
         vegetation=new Node("island-biomes");rootNode.attachChild(vegetation);
         populateIsland();
+        addSettlement();
         Geometry grass=new Geometry("coastal-grass",makeGrass(2200));
         grass.setMaterial(grassMat);grass.setQueueBucket(com.jme3.renderer.queue.RenderQueue.Bucket.Opaque);
         vegetation.attachChild(grass);
@@ -158,7 +161,7 @@ public final class IslandApplication extends SimpleApplication {
                 Node tree=new Node("pine-"+treeCount++);
                 Geometry trunk=new Geometry("trunk",trunkShape);trunk.setMaterial(trunkMat);trunk.setLocalTranslation(0,2.6f,0);
                 Geometry crown=new Geometry("foliage",crownShape);crown.setMaterial(leafMat);crown.setLocalTranslation(0,7.2f,0);crown.setLocalScale(.9f,1.5f,.9f);
-                tree.attachChild(trunk);tree.attachChild(crown);tree.setLocalTranslation(x,y,z);
+                tree.attachChild(trunk);tree.attachChild(crown);tree.setLocalTranslation(x,y,z);animatedCrowns.add(crown);
                 float scale=.72f+r.nextFloat()*.85f;tree.setLocalScale(scale);vegetation.attachChild(tree);
             }else if(chance<.84f&&rockCount<190){
                 Geometry rock=new Geometry("boulder-"+rockCount++,rockShape);rock.setMaterial(stoneMat);
@@ -220,7 +223,48 @@ public final class IslandApplication extends SimpleApplication {
         Vector3f direction=new Vector3f(FastMath.sin(yaw)*FastMath.cos(pitch),FastMath.sin(pitch),-FastMath.cos(yaw)*FastMath.cos(pitch));
         cam.setLocation(new Vector3f(playerX,terrainHeight(playerX,playerZ)+2.0f,playerZ));cam.lookAtDirection(direction,Vector3f.UNIT_Y);
     }
+    private void addSettlement(){
+        Material timber=mat(new ColorRGBA(.24f,.17f,.11f,1),.02f);
+        Material roof=mat(new ColorRGBA(.16f,.18f,.17f,1),.08f);
+        Material concrete=mat(new ColorRGBA(.38f,.39f,.36f,1),.02f);
+        addCabin(-185f, terrainHeight(-185f,-120f), -120f, timber, roof);
+        addCabin(245f, terrainHeight(245f,190f), 190f, timber, roof);
+        addWatchtower(520f,terrainHeight(520f,-280f),-280f,timber);
+        addRuinedFoundation(-430f,terrainHeight(-430f,360f),360f,concrete);
+        addDock(-90f,terrainHeight(-90f,-720f),-720f,timber);
+    }
+    private void addCabin(float x,float y,float z,Material wood,Material roof){
+        Node cabin=new Node("abandoned-coastal-cabin");
+        Geometry floor=new Geometry("cabin-floor",new Box(8f,.45f,6f));floor.setMaterial(wood);floor.setLocalTranslation(0,.5f,0);cabin.attachChild(floor);
+        for(int side=-1;side<=1;side+=2){
+            Geometry wall=new Geometry("weathered-wall",new Box(8f,3.2f,.35f));wall.setMaterial(wood);wall.setLocalTranslation(0,3.7f,side*5.7f);cabin.attachChild(wall);
+            Geometry end=new Geometry("weathered-wall",new Box(.35f,3.2f,5.5f));end.setMaterial(wood);end.setLocalTranslation(side*7.7f,3.7f,0);cabin.attachChild(end);
+        }
+        Geometry roofA=new Geometry("metal-roof",new Box(8.8f,.35f,4.2f));roofA.setMaterial(roof);roofA.setLocalTranslation(0,7f,-2.5f);roofA.setLocalRotation(new com.jme3.math.Quaternion().fromAngleAxis(.28f,Vector3f.UNIT_X));cabin.attachChild(roofA);
+        Geometry roofB=new Geometry("metal-roof",new Box(8.8f,.35f,4.2f));roofB.setMaterial(roof);roofB.setLocalTranslation(0,7f,2.5f);roofB.setLocalRotation(new com.jme3.math.Quaternion().fromAngleAxis(-.28f,Vector3f.UNIT_X));cabin.attachChild(roofB);
+        cabin.setLocalTranslation(x,y,z);vegetation.attachChild(cabin);
+    }
+    private void addWatchtower(float x,float y,float z,Material wood){
+        Node tower=new Node("abandoned-watch-platform");
+        for(int sx=-1;sx<=1;sx+=2)for(int sz=-1;sz<=1;sz+=2){Geometry leg=new Geometry("support-post",new Box(.38f,6f,.38f));leg.setMaterial(wood);leg.setLocalTranslation(sx*3.2f,6f,sz*3.2f);tower.attachChild(leg);}
+        Geometry deck=new Geometry("platform",new Box(4.2f,.35f,4.2f));deck.setMaterial(wood);deck.setLocalTranslation(0,11.8f,0);tower.attachChild(deck);
+        Geometry canopy=new Geometry("platform-cover",new Box(4.8f,.25f,4.8f));canopy.setMaterial(wood);canopy.setLocalTranslation(0,16f,0);tower.attachChild(canopy);
+        tower.setLocalTranslation(x,y,z);vegetation.attachChild(tower);
+    }
+    private void addRuinedFoundation(float x,float y,float z,Material stone){
+        Node ruin=new Node("overgrown-ruin");
+        for(int i=0;i<7;i++){float a=i*FastMath.TWO_PI/7f;Geometry block=new Geometry("broken-stone-wall",new Box(3.2f,1.1f,.65f));block.setMaterial(stone);block.setLocalTranslation(FastMath.cos(a)*7f,1f,FastMath.sin(a)*7f);block.setLocalRotation(new com.jme3.math.Quaternion().fromAngleAxis(-a,Vector3f.UNIT_Y));ruin.attachChild(block);}
+        ruin.setLocalTranslation(x,y,z);vegetation.attachChild(ruin);
+    }
+    private void addDock(float x,float y,float z,Material wood){
+        Node dock=new Node("weathered-fishing-dock");
+        for(int i=0;i<8;i++){Geometry plank=new Geometry("dock-plank",new Box(1.15f,.16f,8f));plank.setMaterial(wood);plank.setLocalTranslation(i*2.35f-8.2f,.2f,0);dock.attachChild(plank);}
+        for(int i=0;i<8;i+=2){Geometry post=new Geometry("dock-pile",new Cylinder(5,7,.28f,4f,true));post.setMaterial(wood);post.setLocalTranslation(i*2.35f-8.2f,-1.7f,0);dock.attachChild(post);}
+        dock.setLocalTranslation(x,y,z);vegetation.attachChild(dock);
+    }
     @Override public void simpleUpdate(float tpf){
+        worldClock+=tpf;
+        for(int i=0;i<animatedCrowns.size();i++){Geometry crown=animatedCrowns.get(i);crown.setLocalRotation(new com.jme3.math.Quaternion().fromAngles(FastMath.sin(worldClock*.65f+i*.7f)*.018f,0,FastMath.cos(worldClock*.53f+i*.9f)*.014f));}
         if(paused)return;
         float speed=24f*tpf,forward=-moveY,strafe=moveX,sin=FastMath.sin(yaw),cos=FastMath.cos(yaw);
         playerX+=(strafe*cos+forward*sin)*speed;playerZ+=(strafe*sin-forward*cos)*speed;
