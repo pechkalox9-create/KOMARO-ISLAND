@@ -40,7 +40,7 @@ function heightAt(x, z) {
   const peak2 = 72 * Math.exp(-((x - 55) ** 2 + (z + 155) ** 2) / 14500);
   const ridge = 27 * Math.exp(-((x + 5) ** 2) / 18000) * Math.exp(-((z + 75) ** 2) / 85000);
   const inland = hills + peak1 + peak2 + ridge;
-  return inland * (1 - smooth(326, 395, r));
+  return inland * (1 - smooth(326, 395, r)) - 9 * smooth(360, 395, r);
 }
 function biomeAt(x, z, h) {
   const r = Math.hypot(x, z);
@@ -202,15 +202,15 @@ const crownGeos = [
   new THREE.ConeGeometry(3.2, 7, 7)
 ];
 const treeInstances = [
-  new THREE.InstancedMesh(treeGeo, woodMat, 620),
-  new THREE.InstancedMesh(crownGeos[0], leafMats[0], 620),
-  new THREE.InstancedMesh(crownGeos[1], leafMats[1], 620),
-  new THREE.InstancedMesh(crownGeos[2], leafMats[2], 620)
+  new THREE.InstancedMesh(treeGeo, woodMat, 1500),
+  new THREE.InstancedMesh(crownGeos[0], leafMats[0], 1500),
+  new THREE.InstancedMesh(crownGeos[1], leafMats[1], 1500),
+  new THREE.InstancedMesh(crownGeos[2], leafMats[2], 1500)
 ];
 const treeRecords = [];
 const dummy = new THREE.Object3D();
 const reserved = monuments.map(m => [m.x, m.z]);
-for (let i = 0; i < 620; i++) {
+for (let i = 0; i < 1500; i++) {
   const angle = random() * Math.PI * 2;
   const radius = 35 + Math.sqrt(random()) * 285;
   const x = Math.cos(angle) * radius;
@@ -242,9 +242,9 @@ for (let i = 0; i < 620; i++) {
 treeInstances.forEach(mesh => { mesh.count = treeRecords.length; mesh.instanceMatrix.needsUpdate = true; scene.add(mesh); });
 
 const rockGeo = new THREE.DodecahedronGeometry(3.2, 0);
-const rockInstances = new THREE.InstancedMesh(rockGeo, rockMat, 360);
+const rockInstances = new THREE.InstancedMesh(rockGeo, rockMat, 500);
 const rocks = [];
-for (let i = 0; i < 360; i++) {
+for (let i = 0; i < 500; i++) {
   const angle = random() * Math.PI * 2;
   const radius = 30 + Math.sqrt(random()) * 290;
   const x = Math.cos(angle) * radius;
@@ -489,6 +489,7 @@ function drawMap() {
   ctx.beginPath();
   riverPath.forEach((p, i) => { const q = mapPoint(p[0], p[2], size); if (!i) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]); });
   ctx.strokeStyle = '#58a8bd'; ctx.lineWidth = 7; ctx.stroke();
+  ctx.beginPath();
   roadPoints.forEach((p, i) => { const q = mapPoint(p[0], p[2], size); if (!i) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]); });
   ctx.strokeStyle = '#5c5b50'; ctx.lineWidth = 4; ctx.stroke();
   for (const m of monuments) {
