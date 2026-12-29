@@ -25,7 +25,7 @@ public final class GameApi {
                 if(server!=null&&!server.isEmpty())c.setRequestProperty("X-KOMARO-SERVER",server);
                 if(data!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}}
                 int status=c.getResponseCode();InputStream in=status>=400?c.getErrorStream():c.getInputStream();
-                String raw=new String(in.readAllBytes(),StandardCharsets.UTF_8);
+                ByteArrayOutputStream buffer=new ByteArrayOutputStream();byte[] chunk=new byte[4096];int count;while((count=in.read(chunk))!=-1)buffer.write(chunk,0,count);\n                String raw=new String(buffer.toByteArray(),StandardCharsets.UTF_8);
                 JSONObject obj=new JSONObject(raw);
                 if(status>=400)throw new IOException(message(obj.optString("error","HTTP "+status)));
                 callback.done(obj,null);
