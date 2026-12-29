@@ -3,6 +3,7 @@ extends CanvasLayer
 signal mobile_move_changed(axis: Vector2)
 signal gather_requested
 signal build_requested
+signal sway_changed(enabled: bool)
 
 var inventory := {"Дерево": 0, "Камень": 0, "Металл": 0}
 var active_panel := ""
@@ -167,7 +168,7 @@ func _show_panel(which: String) -> void:
         var sway := CheckBox.new()
         sway.text = "Покачивание камеры"
         sway.button_pressed = true
-        sway.toggled.connect(func(enabled): get_parent().get_node_or_null("Player") )
+        sway.toggled.connect(func(enabled): sway_changed.emit(enabled))
         panel_body.add_child(sway)
         _label("Управление: левый джойстик · свайп справа для обзора.", panel_body)
 
