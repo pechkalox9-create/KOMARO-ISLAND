@@ -414,7 +414,8 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 
-let pointer = null;\nlet cameraPitch = 0;
+let pointer = null;
+let cameraPitch = 0;
 const stickEl = $('stick'), nub = $('nub');
 stickEl.addEventListener('pointerdown', e => { pointer = e.pointerId; stickEl.setPointerCapture(pointer); drag(e); });
 stickEl.addEventListener('pointermove', e => { if (pointer === e.pointerId) drag(e); });
@@ -605,9 +606,11 @@ function frame(now) {
     player.position.y += vy * dt;
     if (player.position.y <= ground) { player.position.y = ground; vy = 0; grounded = true; }
   }
-  const sway = localSettings.cameraSway && length > 0.05 ? Math.sin(now * 0.008) * Math.min(0.035, length * 0.035) : 0;\n  arms.position.y = localSettings.cameraSway ? Math.sin(now * 0.008) * 0.012 : 0;
+  const sway = localSettings.cameraSway && length > 0.05 ? Math.sin(now * 0.008) * Math.min(0.035, length * 0.035) : 0;
+  arms.position.y = localSettings.cameraSway ? Math.sin(now * 0.008) * 0.012 : 0;
   camera.position.set(player.position.x, player.position.y + 2.15 + sway, player.position.z);
-  camera.rotation.order = 'YXZ';\n  camera.rotation.set(cameraPitch, player.rotation.y + Math.PI, 0);
+  camera.rotation.order = 'YXZ';
+  camera.rotation.set(cameraPitch, player.rotation.y + Math.PI, 0);
   if (now - lastSend > 100) { sendMove(); lastSend = now; }
   if (!$('mapOverlay').hidden && now % 250 < 18) drawMap();
   renderer.render(scene, camera);
