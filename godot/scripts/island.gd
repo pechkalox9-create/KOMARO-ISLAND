@@ -76,57 +76,162 @@ func _terrain_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> v
     st.add_vertex(c)
 
 func _scatter_props() -> void:
-    var tree_mesh := CylinderMesh.new()
-    tree_mesh.top_radius = 0.18
-    tree_mesh.bottom_radius = 0.34
-    tree_mesh.height = 3.2
+    # MultiMesh keeps foliage cheap on mid-range Android hardware.
+    var trunk_mesh := CylinderMesh.new()
+    trunk_mesh.top_radius = 0.18
+    trunk_mesh.bottom_radius = 0.32
+    trunk_mesh.height = 3.2
     var trunk_mat := StandardMaterial3D.new()
-    trunk_mat.albedo_color = Color(0.24, 0.15, 0.09)
-    tree_mesh.material = trunk_mat
+    trunk_mat.albedo_color = Color(0.25, 0.16, 0.10)
+    trunk_mat.roughness = 1.0
+    trunk_mesh.material = trunk_mat
+
     var crown_mesh := SphereMesh.new()
-    crown_mesh.radius = 1.8
-    crown_mesh.height = 3.6
+    crown_mesh.radius = 1.9
+    crown_mesh.height = 3.8
     var crown_mat := StandardMaterial3D.new()
-    crown_mat.albedo_color = Color(0.12, 0.25, 0.12)
+    crown_mat.albedo_color = Color(0.12, 0.26, 0.13)
+    crown_mat.roughness = 1.0
     crown_mesh.material = crown_mat
+
+    var trunk_mm := MultiMesh.new()
+    trunk_mm.transform_format = MultiMesh.TRANSFORM_3D
+    trunk_mm.mesh = trunk_mesh
+    trunk_mm.instance_count = TREE_COUNT
+    var crown_mm := MultiMesh.new()
+    crown_mm.transform_format = MultiMesh.TRANSFORM_3D
+    crown_mm.mesh = crown_mesh
+    crown_mm.instance_count = TREE_COUNT
+
+    var placed := 0
+    var attempts := 0
+    while placed < TREE_COUNT and attempts < TREE_COUNT * 4:
+        attempts += 1
+        var x := rng.randf_range(-WORLD_SIZE * 0.46, WORLD_SIZE * 0.46)
+        var z := rng.randf_range(-WORLD_SIZE * 0.46, WORLD_SIZE * 0.46)
+        if abs(x) < 48.0 and abs(z) < 48.0:
+            continue
+        var y := _height_at(x, z)
+        if y < 1.0:
+            continue
+        var yaw := rng.randf_range(0.0, TAU)
+        var scale := rng.randf_range(0.75, 1.35)
+        var base := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * scale), Vector3(x, y + 1.6 * scale, z))
+        trunk_mm.set_instance_transform(placed, base)
+        var crown_transform := Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(scale, scale * rng.randf_range(0.85, 1.25), scale)), Vector3(x, y + 3.7 * scale, z))
+        crown_mm.set_instance_transform(placed, crown_transform)
+        placed += 1
+    trunk_mm.instance_count = placed
+    crown_mm.instance_count = placed
+    var trunks := MultiMeshInstance3D.new()
+    trunks.multimesh = trunk_mm
+    add_child(trunks)
+    var crowns := MultiMeshInstance3D.new()
+    crowns.multimesh = crown_mm
+    add_child(crowns)
+
+    var grass_mesh := CylinderMesh.new()
+    grass_mesh.top_radius = 0.015
+    grass_mesh.bottom_radius = 0.07
+    grass_mesh.height = 0.48
+    var grass_mat := StandardMaterial3D.new()
+    grass_mat.albedo_color = Color(0.28, 0.39, 0.19)
+    grass_mat.roughness = 1.0
+    grass_mesh.material = grass_mat
+    var grass_mm := MultiMesh.new()
+    grass_mm.transform_format = MultiMesh.TRANSFORM_3D
+    grass_mm.mesh = grass_mesh
+    grass_mm.instance_count = 5000
+    for i in range(5000):
+        var x := rng.randf_range(-WORLD_SIZE * 0.44, WORLD_SIZE * 0.44)
+        var z := rng.randf_range(-WORLD_SIZE * 0.44, WORLD_SIZE * 0.44)
+        var y := _height_at(x, z)
+        var s := rng.randf_range(0.6, 1.7)
+        var transform := Transform3D(Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(s, s, s)), Vector3(x, y + 0.22 * s, z))
+        grass_mm.set_instance_transform(i, transform)
+    var grass := MultiMeshInstance3D.new()
+    grass.multimesh = grass_mm
+    add_child(grass)
+
     var rock_mesh := SphereMesh.new()
     rock_mesh.radius = 1.4
     rock_mesh.height = 1.8
     var rock_mat := StandardMaterial3D.new()
     rock_mat.albedo_color = Color(0.34, 0.36, 0.35)
+    rock_mat.roughness = 0.92
     rock_mesh.material = rock_mat
-    for i in range(TREE_COUNT):
-        var x := rng.randf_range(-WORLD_SIZE * 0.46, WORLD_SIZE * 0.46)
-        var z := rng.randf_range(-WORLD_SIZE * 0.46, WORLD_SIZE * 0.46)
-        if abs(x) < 35.0 and abs(z) < 35.0:
-            continue
-        var y := _height_at(x, z)
-        if y < 1.0:
-            continue
-        var tree := Node3D.new()
-        tree.position = Vector3(x, y, z)
-        tree.rotation.y = rng.randf_range(0.0, TAU)
-        var trunk := MeshInstance3D.new()
-        trunk.mesh = tree_mesh
-        trunk.position.y = 1.6
-        tree.add_child(trunk)
-        var crown := MeshInstance3D.new()
-        crown.mesh = crown_mesh
-        crown.position.y = 3.7
-        crown.scale = Vector3(1.0, rng.randf_range(0.85, 1.25), 1.0)
-        tree.add_child(crown)
-        add_child(tree)
+    var rocks_mm := MultiMesh.new()
+    rocks_mm.transform_format = MultiMesh.TRANSFORM_3D
+    rocks_mm.mesh = rock_mesh
+    rocks_mm.instance_count = ROCK_COUNT
     for i in range(ROCK_COUNT):
         var x := rng.randf_range(-WORLD_SIZE * 0.47, WORLD_SIZE * 0.47)
         var z := rng.randf_range(-WORLD_SIZE * 0.47, WORLD_SIZE * 0.47)
         var y := _height_at(x, z)
-        if y < 4.0:
+        var scale := Vector3(rng.randf_range(0.8, 2.0), rng.randf_range(0.5, 1.0), rng.randf_range(0.8, 1.8))
+        rocks_mm.set_instance_transform(i, Transform3D(Basis.from_euler(Vector3(rng.randf(), rng.randf(), rng.randf()) * TAU).scaled(scale), Vector3(x, y + 0.65, z)))
+    var rocks := MultiMeshInstance3D.new()
+    rocks.multimesh = rocks_mm
+    add_child(rocks)
+
+    # Mine entrance landmark and visible ore nodes with simple collision.
+    _create_mine_entrance(Vector3(310, _height_at(310, -260), -260))
+    for i in range(55):
+        var x := rng.randf_range(-WORLD_SIZE * 0.42, WORLD_SIZE * 0.42)
+        var z := rng.randf_range(-WORLD_SIZE * 0.42, WORLD_SIZE * 0.42)
+        var y := _height_at(x, z)
+        if y < 5.0:
             continue
-        var rock := MeshInstance3D.new()
-        rock.mesh = rock_mesh
-        rock.position = Vector3(x, y + 0.65, z)
-        rock.scale = Vector3(rng.randf_range(0.8, 2.0), rng.randf_range(0.5, 1.0), rng.randf_range(0.8, 1.8))
-        add_child(rock)
+        var ore := StaticBody3D.new()
+        ore.add_to_group("gatherable")
+        ore.position = Vector3(x, y + 0.9, z)
+        var ore_mesh := MeshInstance3D.new()
+        var ore_shape := SphereMesh.new()
+        ore_shape.radius = 1.0
+        ore_shape.height = 1.6
+        ore_mesh.mesh = ore_shape
+        var ore_material := StandardMaterial3D.new()
+        ore_material.albedo_color = Color(0.38, 0.43, 0.45) if i % 2 == 0 else Color(0.48, 0.29, 0.16)
+        ore_material.metallic = 0.25
+        ore_material.roughness = 0.72
+        ore_mesh.material_override = ore_material
+        ore.add_child(ore_mesh)
+        var collision := CollisionShape3D.new()
+        var sphere := SphereShape3D.new()
+        sphere.radius = 1.0
+        collision.shape = sphere
+        ore.add_child(collision)
+        add_child(ore)
+
+func _create_mine_entrance(origin: Vector3) -> void:
+    var stone := StandardMaterial3D.new()
+    stone.albedo_color = Color(0.22, 0.24, 0.23)
+    stone.roughness = 1.0
+    for side in [-1.0, 1.0]:
+        var pillar := MeshInstance3D.new()
+        var mesh := BoxMesh.new()
+        mesh.size = Vector3(3.0, 5.0, 4.0)
+        pillar.mesh = mesh
+        pillar.material_override = stone
+        pillar.position = origin + Vector3(side * 4.0, 2.5, 0)
+        add_child(pillar)
+    var lintel := MeshInstance3D.new()
+    var lintel_mesh := BoxMesh.new()
+    lintel_mesh.size = Vector3(11.0, 2.2, 4.0)
+    lintel.mesh = lintel_mesh
+    lintel.material_override = stone
+    lintel.position = origin + Vector3(0, 5.4, 0)
+    add_child(lintel)
+    var darkness := MeshInstance3D.new()
+    var opening := PlaneMesh.new()
+    opening.size = Vector2(5.0, 5.0)
+    darkness.mesh = opening
+    var dark_mat := StandardMaterial3D.new()
+    dark_mat.albedo_color = Color(0.015, 0.018, 0.016)
+    dark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    darkness.material_override = dark_mat
+    darkness.position = origin + Vector3(0, 2.5, -0.5)
+    add_child(darkness)
 
 func _create_player() -> void:
     player = CharacterBody3D.new()
