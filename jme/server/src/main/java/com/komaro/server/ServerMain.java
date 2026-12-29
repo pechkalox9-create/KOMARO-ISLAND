@@ -56,6 +56,7 @@ public final class ServerMain {
             s.execute("PRAGMA journal_mode=WAL");
             s.execute("CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT UNIQUE NOT NULL,username TEXT UNIQUE NOT NULL,password_hash TEXT NOT NULL,created_at INTEGER NOT NULL)");
             s.execute("CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,user_id INTEGER NOT NULL,created_at INTEGER NOT NULL,FOREIGN KEY(user_id) REFERENCES users(id))");
+            s.execute("CREATE TABLE IF NOT EXISTS wallet(user_id INTEGER NOT NULL,server_id TEXT NOT NULL,currency INTEGER NOT NULL DEFAULT 1000,PRIMARY KEY(user_id,server_id))");
             s.execute("CREATE TABLE IF NOT EXISTS servers(id TEXT PRIMARY KEY,name TEXT NOT NULL,region TEXT NOT NULL,capacity INTEGER NOT NULL)");
             s.execute("CREATE TABLE IF NOT EXISTS player_state(user_id INTEGER NOT NULL,server_id TEXT NOT NULL,x REAL NOT NULL DEFAULT 0,z REAL NOT NULL DEFAULT 0,selected_skin TEXT NOT NULL DEFAULT 'default',PRIMARY KEY(user_id,server_id))");
             s.execute("CREATE TABLE IF NOT EXISTS inventory(user_id INTEGER NOT NULL,server_id TEXT NOT NULL,item_id TEXT NOT NULL,PRIMARY KEY(user_id,server_id,item_id))");
@@ -91,6 +92,7 @@ public final class ServerMain {
     private static void seedInventory(long user)throws SQLException{
         try(PreparedStatement p=db.prepareStatement("INSERT OR IGNORE INTO inventory(user_id,server_id,item_id) VALUES(?,?,?)")){p.setLong(1,user);p.setString(2,"eu-01");p.setString(3,"default");p.executeUpdate();}
         try(PreparedStatement p=db.prepareStatement("INSERT OR IGNORE INTO player_state(user_id,server_id,x,z,selected_skin) VALUES(?,?,0,0,'default')")){p.setLong(1,user);p.setString(2,"eu-01");p.executeUpdate();}
+        try(PreparedStatement p=db.prepareStatement("INSERT OR IGNORE INTO wallet(user_id,server_id,currency) VALUES(?,? ,1000)")){p.setLong(1,user);p.setString(2,"eu-01");p.executeUpdate();}
     }
     private static Object servers()throws SQLException{
         List<Map<String,Object>> list=new ArrayList<>();
@@ -101,6 +103,7 @@ public final class ServerMain {
     }
     private static Object player(HttpExchange x)throws Exception{
         long user=auth(x);String server=serverId(x);
+        ensurePlayerShard(user,server);
         Map<String,Object> state=Map.of("x",0,"z",0,"selectedSkin","default");
         try(PreparedStatement p=db.prepareStatement("SELECT x,z,selected_skin FROM player_state WHERE user_id=? AND server_id=?")){
             p.setLong(1,user);p.setString(2,server);try(ResultSet r=p.executeQuery()){if(r.next())state=Map.of("x",r.getDouble(1),"z",r.getDouble(2),"selectedSkin",r.getString(3));}
@@ -113,7 +116,7 @@ public final class ServerMain {
     }
     private static Object saveState(HttpExchange x)throws Exception{
         long user=auth(x);JsonObject b=body(x);String server=str(b,"serverId");
-        requireServer(server);
+        requireServer(server);ensurePlayerShard(user,server);
         double px=number(b,"x"),pz=number(b,"z");
         if(Math.abs(px)>1200||Math.abs(pz)>1200)throw new ApiError(400,"position_out_of_bounds");
         String skin=trim(b,"selectedSkin");
@@ -133,7 +136,7 @@ public final class ServerMain {
         ));
     }
     private static Object buy(HttpExchange x)throws Exception{
-        long user=auth(x);JsonObject b=body(x);String server=str(b,"serverId"),item=str(b,"itemId");requireServer(server);
+        long user=auth(x);JsonObject b=body(x);String server=str(b,"serverId"),item=str(b,"itemId");requireServer(server);ensurePlayerShard(user,server);
         Map<String,Integer> prices=Map.of("moss",250,"ash",400,"rusted",650,"arctic",900);
         Integer price=prices.get(item);if(price==null)throw new ApiError(404,"item_not_found");
         if(owns(user,server,item))throw new ApiError(409,"already_owned");
@@ -149,6 +152,11 @@ public final class ServerMain {
         }catch(Exception e){db.rollback();throw e;}finally{db.setAutoCommit(true);}
         return Map.of("purchased",true,"currency",currency(user,server));
     }
+    private static void ensurePlayerShard(long user,String server)throws SQLException{
+        try(PreparedStatement p=db.prepareStatement("INSERT OR IGNORE INTO player_state(user_id,server_id,x,z,selected_skin) VALUES(?,?,0,0,'default')")){p.setLong(1,user);p.setString(2,server);p.executeUpdate();}
+        try(PreparedStatement p=db.prepareStatement("INSERT OR IGNORE INTO inventory(user_id,server_id,item_id) VALUES(?,?, 'default')")){p.setLong(1,user);p.setString(2,server);p.executeUpdate();}
+        try(PreparedStatement p=db.prepareStatement("INSERT OR IGNORE INTO wallet(user_id,server_id,currency) VALUES(?,?,1000)")){p.setLong(1,user);p.setString(2,server);p.executeUpdate();}
+    }
     private static int currency(long user,String server)throws SQLException{
         try(PreparedStatement p=db.prepareStatement("SELECT currency FROM wallet WHERE user_id=? AND server_id=?")){p.setLong(1,user);p.setString(2,server);try(ResultSet r=p.executeQuery()){return r.next()?r.getInt(1):1000;}}
     }
@@ -157,6 +165,10 @@ public final class ServerMain {
     private static long auth(HttpExchange x)throws Exception{
         String h=x.getRequestHeaders().getFirst("Authorization");if(h==null||!h.startsWith("Bearer "))throw new ApiError(401,"auth_required");
         try(PreparedStatement p=db.prepareStatement("SELECT user_id FROM sessions WHERE token=?")){p.setString(1,h.substring(7));try(ResultSet r=p.executeQuery()){if(!r.next())throw new ApiError(401,"invalid_session");return r.getLong(1);}}
+    }
+    private static String serverId(HttpExchange x)throws SQLException{
+        String id=x.getRequestHeaders().getFirst("X-KOMARO-SERVER");
+        if(id==null||id.isBlank())id="eu-01";requireServer(id);return id;
     }
     private static String username(long id)throws SQLException{try(PreparedStatement p=db.prepareStatement("SELECT username FROM users WHERE id=?")){p.setLong(1,id);try(ResultSet r=p.executeQuery()){return r.next()?r.getString(1):"";}}}
     private static JsonObject body(HttpExchange x)throws IOException{return JsonParser.parseString(new String(x.getRequestBody().readAllBytes(),StandardCharsets.UTF_8)).getAsJsonObject();}
