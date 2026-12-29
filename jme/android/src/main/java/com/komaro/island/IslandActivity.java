@@ -109,8 +109,9 @@ public final class IslandActivity extends FragmentActivity {
         }));
     }
     private void loadPlayerResult(JSONObject result){
-        menu.setPlayer(result.optJSONArray("inventory"),result.optInt("currency",0),selectedServer,selectedServerName);
         JSONObject state=result.optJSONObject("state");
+        selectedSkin=state!=null?state.optString("selectedSkin","default"):"default";
+        menu.setPlayer(result.optJSONArray("inventory"),result.optInt("currency",0),selectedServer,selectedServerName,selectedSkin);
         if(state!=null&&game!=null)game.setPlayerPosition((float)state.optDouble("x",0),(float)state.optDouble("z",0));
     }
     private void selectServer(String id,String name){
