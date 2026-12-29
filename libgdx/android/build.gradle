@@ -1,0 +1,22 @@
+plugins { id "com.android.application" }
+android {
+    namespace "com.komaro.island"
+    compileSdk 35
+    defaultConfig {
+        applicationId "com.komaro.island"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "0.1.0"
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation project(":core")
+    implementation "com.badlogicgames.gdx:gdx-backend-android:1.13.5"
+    implementation "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-arm64-v8a"
+    implementation "com.badlogicgames.gdx:gdx-platform:1.13.5:natives-armeabi-v7a"
+}
