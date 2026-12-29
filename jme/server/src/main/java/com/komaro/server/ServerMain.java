@@ -32,7 +32,7 @@ public final class ServerMain {
         route(server, "/api/auth/register", "POST", x -> register(x));
         route(server, "/api/auth/login", "POST", x -> login(x));
         route(server, "/api/player", "GET", x -> player(x));
-        route(server, "/api/player/state", "POST", x -> saveState(x));
+        route(server, "/api/player/state", "POST", x -> saveState(x));\n        route(server, "/api/player/equip", "POST", x -> equip(x));
         route(server, "/api/shop/catalog", "GET", x -> catalog());
         route(server, "/api/shop/buy", "POST", x -> buy(x));
         server.setExecutor(Executors.newFixedThreadPool(8));
@@ -125,6 +125,15 @@ public final class ServerMain {
             p.setLong(1,user);p.setString(2,server);p.setDouble(3,px);p.setDouble(4,pz);p.setString(5,skin);p.executeUpdate();
         }
         return Map.of("saved",true);
+    }
+    private static Object equip(HttpExchange x)throws Exception{
+        long user=auth(x);JsonObject b=body(x);String server=str(b,"serverId"),item=str(b,"itemId");
+        requireServer(server);ensurePlayerShard(user,server);
+        if(!owns(user,server,item))throw new ApiError(403,"skin_not_owned");
+        try(PreparedStatement p=db.prepareStatement("UPDATE player_state SET selected_skin=? WHERE user_id=? AND server_id=?")){
+            p.setString(1,item);p.setLong(2,user);p.setString(3,server);p.executeUpdate();
+        }
+        return Map.of("equipped",true,"selectedSkin",item);
     }
     private static Object catalog(){
         return Map.of("items",List.of(
