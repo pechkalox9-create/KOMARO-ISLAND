@@ -98,7 +98,7 @@ public final class ServerMain {
     private static Object servers()throws SQLException{
         List<Map<String,Object>> list=new ArrayList<>();
         try(PreparedStatement p=db.prepareStatement("SELECT id,name,region,capacity FROM servers ORDER BY id");ResultSet r=p.executeQuery()){
-            while(r.next())list.add(Map.of("id",r.getString(1),"name",r.getString(2),"region",r.getString(3),"capacity",r.getInt(4),"status","ONLINE"));
+            while(r.next())list.add(Map.of("id",r.getString(1),"name",r.getString(2),"region",r.getString(3),"capacity",r.getInt(4),"status","PROFILE READY"));
         }
         return Map.of("servers",list);
     }
