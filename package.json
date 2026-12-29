@@ -1,0 +1,13 @@
+{
+  "name": "komaro-island",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Original mobile-first 3D online survival prototype",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
