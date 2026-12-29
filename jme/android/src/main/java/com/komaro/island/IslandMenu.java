@@ -169,8 +169,8 @@ public final class IslandMenu extends FrameLayout {
         c.addView(button("ОБНОВИТЬ СПИСОК",()->actions.refresh(),false));
     }
     public void setServers(JSONArray list){servers=list==null?new JSONArray():list;if(currentPage.equals("SERVERS"))shell();}
-    public void setPlayer(JSONArray items,int coins,String serverId,String serverLabel){
-        inventory=items==null?new JSONArray():items;currency=coins;selectedServer=serverId;serverName=serverLabel;
+    public void setPlayer(JSONArray items,int coins,String serverId,String serverLabel,String skin){
+        inventory=items==null?new JSONArray():items;currency=coins;selectedServer=serverId;serverName=serverLabel;selectedSkin=skin==null?"default":skin;
         if(currentPage.equals("INVENTORY")||currentPage.equals("STORE")||currentPage.equals("HOME"))shell();
     }
     private void inventoryPage(LinearLayout c){
