@@ -207,7 +207,7 @@ public final class IslandApplication extends SimpleApplication {
                 idx[t++]=v;idx[t++]=v+1;idx[t++]=v+2;v+=3;
             }
         }
-        int used=v*3;float[] p2=java.util.Arrays.copyOf(pos,used*3),n2=java.util.Arrays.copyOf(norm,used*3);
+        int used=v*3;float[] p2=java.util.Arrays.copyOf(pos,used),n2=java.util.Arrays.copyOf(norm,used);
         int[] i2=java.util.Arrays.copyOf(idx,t);
         Mesh mesh=new Mesh();mesh.setMode(Mesh.Mode.Triangles);
         mesh.setBuffer(VertexBuffer.Type.Position,3,BufferUtils.createFloatBuffer(p2));
