@@ -1,8 +1,10 @@
 extends CanvasLayer
+class_name IslandGameUI
 
 signal mobile_move_changed(axis: Vector2)
 signal gather_requested
 signal build_requested
+signal jump_requested
 signal sway_changed(enabled: bool)
 
 var inventory := {"Дерево": 0, "Камень": 0, "Металл": 0}
@@ -73,7 +75,7 @@ func _build_hud() -> void:
     root.add_child(actions)
     _make_button("СОБРАТЬ", func(): gather_requested.emit(), actions)
     _make_button("ПОСТРОИТЬ", func(): build_requested.emit(), actions)
-    _make_button("ПРЫЖОК", func(): Input.action_press("ui_accept"), actions)
+    _make_button("ПРЫЖОК", func(): jump_requested.emit(), actions)
 
 func _draw_joystick(control: Control) -> void:
     var center := control.size * 0.5
