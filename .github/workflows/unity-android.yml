@@ -11,17 +11,36 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check Unity Personal license secrets
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$UNITY_LICENSE" ] || missing="$missing UNITY_LICENSE"
+          [ -n "$UNITY_EMAIL" ] || missing="$missing UNITY_EMAIL"
+          [ -n "$UNITY_PASSWORD" ] || missing="$missing UNITY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Unity Personal activation is not configured. Add these GitHub Actions secrets:$missing"
+            echo "See UnityProject/README.md for the exact setup. Do not paste credentials into source files or chat."
+            exit 1
+          fi
       - name: Build Android APK
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           projectPath: UnityProject
           unityVersion: 6000.0.60f1
           targetPlatform: Android
           buildsPath: build
           buildName: KOMARO-ISLAND.apk
-      - uses: actions/upload-artifact@v4
+          androidExportType: androidPackage
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: KOMARO-ISLAND-Unity-Android-APK
           path: build/Android/KOMARO-ISLAND.apk
