@@ -1,20 +1,23 @@
-# KOMARO ISLAND — 0.2.0
+# KOMARO ISLAND — 0.4.0
 
-Original browser-based 3D survival prototype inspired by the broad ideas documented in Rust Devblog 192. It does not copy Facepunch source code, proprietary models, textures, sounds, maps, or branding.
+Original mobile-first 3D online survival prototype using original code and simple procedural geometry. Inspired by broad world-building ideas in Rust, without copying proprietary assets, maps, source code, textures, sounds, or branding.
 
-## Included
-- Mobile-first 3D island, shoreline and varied conifer-like tree meshes.
-- Trees can be harvested and replaced visually by stumps.
-- Rock and wood resource counters.
-- Basic foundation placement.
-- Touch joystick, mobile action buttons and keyboard controls.
-- WebSocket player-position synchronization.
-- Shared low-overhead geometry/material setup.
+## Current world
+- Procedural 800 × 800 m island with a heightmapped terrain mesh.
+- Multiple visual biomes: temperate forest, jungle, desert, swamp, snow highlands, and beaches.
+- Mountain ridge, river, lake, coastal road, and four original landmarks.
+- Instanced trees and rocks for lower draw-call overhead on mobile devices.
+- Resource gathering, stump replacement, basic foundation placement, touch joystick, and map overlay.
+- WebSocket player position synchronization and nickname entry.
 
 ## Run
-Node.js 18+, then `npm install` and `npm start`; open port 3000.
+Node.js 18+, then \`npm install\` and \`npm start\`; open port 3000.
 
-## Scope notes
-The Devblog 192 article discusses tree/foliage replacement, third-person melee audio, and scientist combat AI. This project recreates safe environmental and survival-building ideas with original code and assets. It intentionally does not implement weapon/combat mechanics or combat AI. The server currently synchronizes positions only; persistence, authoritative shared resources, accounts and production deployment remain future work.
+## Online status
+The repository includes the Node.js/WebSocket server, but it must be deployed to a persistent Node host with WebSocket support before players can connect over the public internet. The Android package build does not itself host the game server.
 
-GitHub Pages alone cannot host the Node/WebSocket server. Deploy to a Node host that supports persistent WebSocket connections.
+## Android
+GitHub Actions builds a debug APK artifact. The APK contains the current web client; multiplayer in the installed app still requires a configured reachable game-server URL and a deployed server.
+
+## Scope
+This is an early prototype, not a finished Rust-scale game. World persistence, authenticated accounts, authoritative resource/build state, chunk streaming, production networking, and optimized downloadable asset packs remain future work. It intentionally focuses on exploration and construction rather than combat.
