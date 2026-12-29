@@ -110,7 +110,7 @@ public sealed class IslandBootstrap : MonoBehaviour
     private void BuildPlayer()
     {
         var player = new GameObject("Player");
-        player.transform.position = new Vector3(0, 28, 0);
+        player.transform.position = new Vector3(0, 55, 0);
         player.AddComponent<CharacterController>();
         player.AddComponent<IslandPlayerController>();
         var cameraObject = new GameObject("PlayerCamera");
