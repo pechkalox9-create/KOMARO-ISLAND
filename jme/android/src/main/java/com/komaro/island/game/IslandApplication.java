@@ -135,8 +135,8 @@ public final class IslandApplication extends SimpleApplication {
         float speed=19f*tpf;
         float forward=-moveY, strafe=moveX;
         float sin=FastMath.sin(yaw), cos=FastMath.cos(yaw);
-        playerX += (strafe*cos-forward*sin)*speed;
-        playerZ += (strafe*sin+forward*cos)*speed;
+        playerX += (strafe*cos+forward*sin)*speed;
+        playerZ += (strafe*sin-forward*cos)*speed;
         float max=390f, r=FastMath.sqrt(playerX*playerX+playerZ*playerZ);
         if(r>max){playerX=playerX/r*max;playerZ=playerZ/r*max;}
         updateCamera();
