@@ -45,7 +45,7 @@ public final class ServerMain {
         server.createContext(path, x -> {
             try {
                 if (!x.getRequestMethod().equals(method)) { send(x, 405, Map.of("error","method_not_allowed")); return; }
-                Object result = handler.handle(x);
+                Object result; synchronized(db) { result = handler.handle(x); }
                 send(x, 200, result);
             } catch (ApiError e) { send(x, e.code, Map.of("error",e.getMessage())); }
             catch (Exception e) { e.printStackTrace(); send(x, 500, Map.of("error","internal_error")); }
