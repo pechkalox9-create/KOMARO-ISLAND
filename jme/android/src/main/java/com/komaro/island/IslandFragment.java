@@ -6,13 +6,15 @@ import com.jme3.app.LegacyApplication;
 import com.komaro.island.game.IslandApplication;
 
 public final class IslandFragment extends AndroidHarnessFragment {
-    private final IslandApplication game;
-    public IslandFragment(IslandApplication game) { this.game=game; }
+    private IslandApplication game;
+    public IslandFragment() { }
+    public IslandApplication getGame() { return game; }
     @Override public void onCreate(Bundle state) {
         finishOnAppStop=false;
         super.onCreate(state);
     }
     @Override protected LegacyApplication createApplication() {
+        game = new IslandApplication();
         return game;
     }
 }
