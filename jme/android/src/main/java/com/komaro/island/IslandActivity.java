@@ -29,11 +29,11 @@ public final class IslandActivity extends FragmentActivity {
         root.addView(container, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
 
-        game = new IslandApplication();
-        IslandFragment fragment = new IslandFragment(game);
+        IslandFragment fragment = new IslandFragment();
         FragmentTransaction tx = getSupportFragmentManager().beginTransaction();
         tx.replace(containerId, fragment, "jme-game");
         tx.commitNow();
+        game = fragment.getGame();
 
         controls = new ControlOverlay();
         root.addView(controls, new FrameLayout.LayoutParams(-1, -1, Gravity.FILL));
