@@ -1,19 +1,24 @@
 # KOMARO ISLAND
 
-Native Android 3D prototype. The active engine is **jMonkeyEngine 3.10.0-stable** in `jme/`.
+Native Android survival prototype using **jMonkeyEngine 3.10**.
 
-## Active jMonkeyEngine project
-- Native Android application using the official jME Android fragment host.
-- OpenGL ES 3 rendering.
-- Procedural height-varied island mesh and ocean.
-- Procedurally placed trees and rocks.
-- First-person camera with on-screen movement stick and touch look.
-- GitHub Actions APK build with JDK 21 and Android SDK 36; no Unity license or local PC required.
+## Current client
+- Original dark survival-style account/menu UI.
+- Email registration and login with password confirmation.
+- Server browser with separate per-server player profile.
+- Inventory and cosmetic shop using in-game currency (no real-money checkout).
+- Server-validated cosmetic ownership and equip state.
+- Player position and cosmetic selection saved through the account API.
+- 2300 × 2300 world, procedural hills, grass, trees, rocks, ore deposits, cave entrances and directional shadows.
+- Touch movement and camera controls.
+
+## Account API
+The Java 21 API is in `jme/server/`. It stores account hashes, sessions, player state, owned cosmetics and wallet in SQLite. Passwords are PBKDF2-HMAC-SHA256 hashed. Persistent storage is required for the SQLite database.
+
+The client needs the public HTTPS address of a deployed API entered on the login screen. The repository does not yet contain a live hosted server; GitHub Actions builds a server distribution artifact but does not deploy it. See `jme/server/README.md`.
 
 ## Build
-Open **Actions → Build KOMARO ISLAND (jMonkeyEngine Android)**. Download the `KOMARO-ISLAND-jMonkeyEngine-Android-APK` artifact after a successful run.
+GitHub Actions → **Build KOMARO ISLAND (jMonkeyEngine Android + API)**. It builds the debug APK and the account-server distribution.
 
-## Status
-This is an early playable foundation, not a finished survival game. Inventory, gathering, crafting, building, saving, multiplayer, detailed terrain materials, collision refinement and optimized chunk streaming remain future work.
-
-The older Godot, Unity, web, and libGDX prototypes are retained as reference material. Their automatic Android workflows are disabled.
+## Current limitations
+The server browser and persistent account/profile layer are implemented, but the listed shards are not yet authoritative realtime multiplayer servers. World synchronization, gathering resources, crafting, construction, character models and fully realized cave interiors still need implementation. Cosmetic purchases currently use prototype soft currency, not real-money payments.
