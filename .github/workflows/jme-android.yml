@@ -27,6 +27,25 @@ jobs:
       - name: Build Android APK and server distribution
         working-directory: jme
         run: gradle --no-daemon :android:assembleDebug :server:installDist
+      - name: Smoke test account API
+        working-directory: jme
+        run: |
+          PORT=8090 KOMARO_DB=/tmp/komaro-ci.db server/build/install/server/bin/server >/tmp/komaro-api.log 2>&1 &
+          API_PID=$!
+          trap 'kill "$API_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8090/health >/tmp/health.json; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8090/api/servers >/tmp/servers.json
+          REGISTER=$(curl -fsS -X POST http://127.0.0.1:8090/api/auth/register -H 'Content-Type: application/json' -d '{"email":"ci@example.com","username":"ci_runner","password":"K0maro-Test-Pass-2026"}')
+          TOKEN=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["token"])' <<< "$REGISTER")
+          curl -fsS http://127.0.0.1:8090/api/player -H "Authorization: Bearer $TOKEN" -H "X-KOMARO-SERVER: eu-01" >/tmp/player-before.json
+          curl -fsS -X POST http://127.0.0.1:8090/api/player/state -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"serverId":"eu-01","x":125.5,"z":-84.25,"selectedSkin":"default"}' >/dev/null
+          curl -fsS -X POST http://127.0.0.1:8090/api/shop/buy -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"serverId":"eu-01","itemId":"moss"}' >/dev/null
+          curl -fsS -X POST http://127.0.0.1:8090/api/player/equip -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{"serverId":"eu-01","itemId":"moss"}' >/dev/null
+          curl -fsS http://127.0.0.1:8090/api/player -H "Authorization: Bearer $TOKEN" -H "X-KOMARO-SERVER: eu-01" >/tmp/player-after.json
+          python3 -c 'import json; p=json.load(open("/tmp/player-after.json")); assert p["currency"]==750; assert "moss" in p["inventory"]; assert p["state"]["selectedSkin"]=="moss"; assert abs(p["state"]["x"]-125.5)<0.01; print("API account, save, shop, equip and persistence smoke test passed")'
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
