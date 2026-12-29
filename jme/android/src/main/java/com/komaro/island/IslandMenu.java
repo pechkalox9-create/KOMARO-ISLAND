@@ -1,7 +1,7 @@
 package com.komaro.island;
 
 import android.content.Context;
-import android.graphics.Color;
+import android.graphics.Color;\nimport android.graphics.Canvas;\nimport android.graphics.Paint;\nimport android.graphics.Path;\nimport android.graphics.LinearGradient;\nimport android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -92,7 +92,7 @@ public final class IslandMenu extends FrameLayout {
         playerName=name;serverName=server;currency=coins;currentPage="HOME";shell();
     }
     private void shell(){
-        removeAllViews();LinearLayout root=row();root.setBackgroundColor(bg);
+        removeAllViews();backdrop();LinearLayout root=row();root.setBackgroundColor(Color.TRANSPARENT);
         LinearLayout nav=column();nav.setPadding(dp(7),dp(9),dp(7),dp(8));nav.setBackgroundColor(Color.rgb(17,22,20));
         nav.setGravity(Gravity.TOP);nav.addView(text("K/",17,accent,true));gap(nav,10);
         navButton(nav,"PLAY","HOME");navButton(nav,"SERVERS","SERVERS");navButton(nav,"INVENTORY","INVENTORY");navButton(nav,"STORE","STORE");
