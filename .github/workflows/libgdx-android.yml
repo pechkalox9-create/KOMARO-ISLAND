@@ -19,9 +19,9 @@ jobs:
           java-version: "17"
       - name: Install Gradle
         run: |
-          curl -fL --retry 5 --retry-delay 5 https://services.gradle.org/distributions/gradle-8.9-bin.zip -o /tmp/gradle.zip
+          curl -fL --retry 5 --retry-delay 5 https://services.gradle.org/distributions/gradle-8.13-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /opt
-          echo "/opt/gradle-8.9/bin" >> "$GITHUB_PATH"
+          echo "/opt/gradle-8.13/bin" >> "$GITHUB_PATH"
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -29,7 +29,7 @@ jobs:
       - name: Install Android SDK packages
         run: |
           yes | sdkmanager --licenses
-          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Build debug APK
         run: gradle --no-daemon :android:assembleDebug
       - name: Upload APK
