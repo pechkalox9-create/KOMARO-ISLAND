@@ -1,4 +1,5 @@
 extends CharacterBody3D
+class_name IslandPlayer
 
 @export var walk_speed := 5.2
 @export var look_sensitivity := 0.0025
@@ -9,6 +10,7 @@ var move_axis := Vector2.ZERO
 var camera: Camera3D
 var sway_enabled := true
 var walk_clock := 0.0
+var jump_requested := false
 
 func _ready() -> void:
     camera = Camera3D.new()
@@ -45,10 +47,9 @@ func _physics_process(delta: float) -> void:
     velocity.z = direction.z * walk_speed
     if not is_on_floor():
         velocity.y -= gravity * delta
-    elif Input.is_action_just_pressed("ui_accept"):
-        velocity.y = 5.2
     else:
-        velocity.y = -0.1
+        velocity.y = 5.2 if jump_requested else -0.1
+    jump_requested = false
     move_and_slide()
     if direction.length() > 0.1:
         walk_clock += delta * 8.0
@@ -81,6 +82,9 @@ func _create_first_person_arms() -> void:
         hand.material_override = glove_material
         hand.position = Vector3(side * 0.38, -0.24, -0.67)
         camera.add_child(hand)
+
+func request_jump() -> void:
+    jump_requested = true
 
 func set_sway_enabled(enabled: bool) -> void:
     sway_enabled = enabled
