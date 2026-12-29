@@ -1,0 +1,7 @@
+plugins { id "application" }
+java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
+application { mainClass = "com.komaro.server.ServerMain" }
+dependencies {
+    implementation "org.xerial:sqlite-jdbc:3.49.1.0"
+    implementation "com.google.code.gson:gson:2.12.1"
+}
