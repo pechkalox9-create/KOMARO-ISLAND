@@ -20,7 +20,7 @@ public final class IslandMenu extends FrameLayout {
         void auth(String email,String username,String password,boolean register,String apiUrl);
         void chooseServer(String id,String name);
         void play();
-        void buy(String itemId);
+        void buy(String itemId);\n        void equip(String itemId);
         void refresh();
     }
     private final Actions actions;
@@ -61,8 +61,30 @@ public final class IslandMenu extends FrameLayout {
     private void gap(LinearLayout l,int h){View v=new View(getContext());l.addView(v,new LinearLayout.LayoutParams(1,dp(h)));}
     private void addField(LinearLayout l,EditText e){l.addView(e,new LinearLayout.LayoutParams(-1,dp(38)));gap(l,6);}
     private void status(LinearLayout l,String value){status=text(value,10,accent,false);status.setMinHeight(dp(24));l.addView(status);}
+    private void backdrop(){
+        View v=new View(getContext()){
+            private final Paint p=new Paint(3);
+            @Override protected void onDraw(Canvas c){
+                float w=getWidth(),h=getHeight();
+                p.setShader(new LinearGradient(0,0,w,h,Color.rgb(12,17,15),Color.rgb(25,31,27),Shader.TileMode.CLAMP));
+                c.drawRect(0,0,w,h,p);p.setShader(null);
+                p.setColor(0x183f5547);p.setStrokeWidth(1f);
+                for(int x=0;x<w;x+=dp(22))c.drawLine(x,0,x,h,p);
+                for(int y=0;y<h;y+=dp(22))c.drawLine(0,y,w,y,p);
+                p.setColor(0x204f6655);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(dp(1));
+                for(int i=0;i<5;i++){
+                    Path path=new Path();float inset=dp(24+i*13);
+                    path.moveTo(w*.62f-inset,h*.18f);path.cubicTo(w*.93f,h*.08f+inset,w*.86f,h*.75f-inset,w*.54f,h*.82f+inset);
+                    c.drawPath(path,p);
+                }
+                p.setStyle(Paint.Style.FILL);p.setColor(0x18b9a477);
+                for(int i=0;i<55;i++){float x=(i*73%997)/997f*w,y=(i*139%991)/991f*h;c.drawCircle(x,y,dp(1),p);}
+            }
+        };
+        addView(v,new FrameLayout.LayoutParams(-1,-1));
+    }
     private void scroll(View child){
-        removeAllViews();ScrollView s=new ScrollView(getContext());s.setFillViewport(true);s.setBackgroundColor(bg);
+        removeAllViews();backdrop();ScrollView s=new ScrollView(getContext());s.setFillViewport(true);
         s.addView(child);addView(s,new FrameLayout.LayoutParams(-1,-1));
     }
     public void showAuth(){
