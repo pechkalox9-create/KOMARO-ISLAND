@@ -38,6 +38,12 @@ func _setup_environment() -> void:
     var env := Environment.new()
     env.background_mode = Environment.BG_SKY
     env.sky = Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.10, 0.22, 0.38)
+    sky_material.sky_horizon_color = Color(0.58, 0.68, 0.72)
+    sky_material.ground_bottom_color = Color(0.08, 0.10, 0.09)
+    sky_material.ground_horizon_color = Color(0.38, 0.43, 0.40)
+    env.sky.sky_material = sky_material
     env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
     env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
     env.ssao_enabled = true
