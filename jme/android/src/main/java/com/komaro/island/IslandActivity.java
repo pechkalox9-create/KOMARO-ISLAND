@@ -14,6 +14,7 @@ import android.widget.FrameLayout;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentTransaction;
 import com.komaro.island.game.IslandApplication;
+import com.komaro.island.game.IslandAmbience;
 import com.komaro.island.net.GameApi;
 import org.json.JSONObject;
 
@@ -21,6 +22,7 @@ public final class IslandActivity extends FragmentActivity {
     private static final String PREFS="komaro_account";
     private FrameLayout root;
     private IslandApplication game;
+    private final IslandAmbience ambience=new IslandAmbience();
     private ControlOverlay controls;
     private IslandMenu menu;
     private String apiUrl="", token="", username="", selectedServer="eu-01", selectedServerName="EUROPE 01", selectedSkin="default";
@@ -141,6 +143,7 @@ public final class IslandActivity extends FragmentActivity {
     }
     private void enterWorld(){
         menu.setVisibility(View.GONE);controls.setVisibility(View.VISIBLE);
+        ambience.start();
         if(game!=null)game.setPaused(false);
         handler.removeCallbacks(autosave);handler.postDelayed(autosave,30000);
     }
@@ -158,8 +161,9 @@ public final class IslandActivity extends FragmentActivity {
             GameApi.call(apiUrl,"/api/player/state","POST",body,token,selectedServer,(result,error)->{});
         }catch(Exception ignored){}
     }
-    @Override protected void onPause(){savePlayer();if(game!=null)game.setMove(0,0);handler.removeCallbacks(autosave);super.onPause();}
-    @Override protected void onResume(){super.onResume();if(controls!=null&&controls.getVisibility()==View.VISIBLE)handler.postDelayed(autosave,30000);}
+    @Override protected void onPause(){savePlayer();ambience.stop();if(game!=null)game.setMove(0,0);handler.removeCallbacks(autosave);super.onPause();}
+    @Override protected void onResume(){super.onResume();if(controls!=null&&controls.getVisibility()==View.VISIBLE){ambience.start();handler.postDelayed(autosave,30000);}}
+    @Override protected void onDestroy(){ambience.stop();handler.removeCallbacks(autosave);super.onDestroy();}
     @Override public void onBackPressed(){if(menu!=null&&menu.getVisibility()!=View.VISIBLE)openMenu();else super.onBackPressed();}
 
     private final class ControlOverlay extends View {
