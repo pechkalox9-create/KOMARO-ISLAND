@@ -14,7 +14,7 @@ import com.jme3.scene.Node;
 import com.jme3.scene.VertexBuffer;
 import com.jme3.scene.shape.Box;
 import com.jme3.scene.shape.Cylinder;
-import com.jme3.scene.shape.Sphere;
+import com.jme3.scene.shape.Sphere;\nimport com.jme3.texture.Image;\nimport com.jme3.texture.Texture;\nimport com.jme3.texture.Texture2D;\nimport java.nio.ByteBuffer;
 import com.jme3.shadow.DirectionalLightShadowRenderer;
 import com.jme3.shadow.EdgeFilteringMode;
 import com.jme3.util.BufferUtils;
@@ -47,7 +47,7 @@ public final class IslandApplication extends SimpleApplication {
         setDisplayFps(false);setDisplayStatView(false);
         viewPort.setBackgroundColor(new ColorRGBA(.49f,.65f,.70f,1));
         flyCam.setEnabled(false);cam.setFrustumPerspective(72f,(float)cam.getWidth()/cam.getHeight(),.1f,3400f);
-        groundMat=mat(new ColorRGBA(.29f,.36f,.23f,1),.05f);
+        groundMat=mat(ColorRGBA.White,.05f);\n        groundMat.setTexture("DiffuseMap",createGroundTexture());
         waterMat=mat(new ColorRGBA(.025f,.14f,.19f,1),.28f);
         leafMat=mat(new ColorRGBA(.095f,.22f,.105f,1),.02f);
         trunkMat=mat(new ColorRGBA(.25f,.16f,.095f,1),.01f);
@@ -86,6 +86,23 @@ public final class IslandApplication extends SimpleApplication {
         m.setColor("Ambient",color.mult(.72f));m.setColor("Specular",ColorRGBA.White.mult(shine));m.setFloat("Shininess",12f);
         return m;
     }
+
+    private Texture2D createGroundTexture(){
+        int size=256;ByteBuffer pixels=ByteBuffer.allocateDirect(size*size*4);Random random=new Random(71023);
+        int[] noise=new int[size*size];for(int i=0;i<noise.length;i++)noise[i]=random.nextInt(31)-15;
+        for(int y=0;y<size;y++)for(int x=0;x<size;x++){
+            float broad=FastMath.sin(x*.075f)*7f+FastMath.cos(y*.061f)*6f+FastMath.sin((x+y)*.031f)*5f;
+            int n=(int)(noise[y*size+x]+broad);
+            int red=clampColor(48+n/2),green=clampColor(68+n),blue=clampColor(37+n/3);
+            if(n< -13){red=clampColor(red+12);green=clampColor(green-10);blue=clampColor(blue-7);}
+            pixels.put((byte)red).put((byte)green).put((byte)blue).put((byte)255);
+        }
+        pixels.flip();Image image=new Image(Image.Format.RGBA8,size,size,pixels);
+        Texture2D texture=new Texture2D(image);texture.setWrap(Texture.WrapMode.Repeat);
+        texture.setMinFilter(Texture.MinFilter.Trilinear);texture.setMagFilter(Texture.MagFilter.Bilinear);
+        return texture;
+    }
+    private int clampColor(int value){return Math.max(0,Math.min(255,value));}
 
     private Mesh makeTerrain(int n){
         int side=n+1,count=side*side;float[] pos=new float[count*3],normals=new float[count*3],uv=new float[count*2];
