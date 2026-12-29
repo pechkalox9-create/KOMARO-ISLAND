@@ -1,4 +1,4 @@
-name: Build KOMARO ISLAND (jMonkeyEngine Android)
+name: Build KOMARO ISLAND (jMonkeyEngine Android + API)
 on:
   push:
     paths:
@@ -6,7 +6,7 @@ on:
       - ".github/workflows/jme-android.yml"
   workflow_dispatch:
 jobs:
-  android:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -21,16 +21,23 @@ jobs:
           packages: "platform-tools platforms;android-36 build-tools;36.0.0"
       - name: Install Gradle 9.8.2
         run: |
-          wget -q https://services.gradle.org/distributions/gradle-9.8.2-bin.zip -O /tmp/gradle.zip
+          curl -fL --retry 5 --retry-delay 3 https://services.gradle.org/distributions/gradle-9.8.2-bin.zip -o /tmp/gradle.zip
           unzip -q /tmp/gradle.zip -d /tmp
           echo "/tmp/gradle-9.8.2/bin" >> "$GITHUB_PATH"
-      - name: Build debug APK
+      - name: Build Android APK and server distribution
         working-directory: jme
-        run: gradle --no-daemon :android:assembleDebug
-      - name: Upload APK
+        run: gradle --no-daemon :android:assembleDebug :server:installDist
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: KOMARO-ISLAND-jMonkeyEngine-Android-APK
+          name: KOMARO-ISLAND-Android-APK
           path: jme/android/build/outputs/apk/debug/android-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+      - name: Upload account server distribution
+        uses: actions/upload-artifact@v4
+        with:
+          name: KOMARO-ISLAND-Account-Server
+          path: jme/server/build/install/server/
           if-no-files-found: error
           retention-days: 14
