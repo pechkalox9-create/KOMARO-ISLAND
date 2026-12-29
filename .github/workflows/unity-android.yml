@@ -21,8 +21,6 @@ jobs:
           targetPlatform: Android
           buildsPath: build
           buildName: KOMARO-ISLAND.apk
-          androidAppBundle: false
-          androidTargetArchitectures: ARM64
       - uses: actions/upload-artifact@v4
         with:
           name: KOMARO-ISLAND-Unity-Android-APK
