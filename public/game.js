@@ -419,6 +419,7 @@ function connect() {
     }
   };
 }
+connect();
 $('nickname').addEventListener('input', () => {
   $('adminKeyWrap').hidden = $('nickname').value.trim().toLowerCase() !== 'vorlozmc';
 });
