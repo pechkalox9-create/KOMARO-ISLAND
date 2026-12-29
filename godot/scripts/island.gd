@@ -270,6 +270,7 @@ func _create_ui() -> void:
     game_ui.mobile_move_changed.connect(player.set_mobile_move)
     game_ui.gather_requested.connect(_gather_nearest_resource)
     game_ui.build_requested.connect(_show_build_notice)
+    game_ui.sway_changed.connect(player.set_sway_enabled)
 
 func _gather_nearest_resource() -> void:
     var space := get_world_3d().direct_space_state
@@ -282,6 +283,7 @@ func _gather_nearest_resource() -> void:
         return
     var target: Node = hit.collider
     if target.is_in_group("gatherable"):
+        game_ui.add_resource("Камень", 1)
         target.queue_free()
 
 func _show_build_notice() -> void:
