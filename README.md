@@ -1,16 +1,19 @@
 # KOMARO ISLAND
 
-Native Android 3D prototype. The active engine migration target is **libGDX (Java + OpenGL ES 3)** in `libgdx/`.
+Native Android 3D prototype. The active engine is **jMonkeyEngine 3.10.0-stable** in `jme/`.
 
-## Current libGDX prototype
-- Native Android application module and Java game core.
-- Procedurally generated island surface, ocean, trees and rocks.
-- First-person camera with touch look and basic movement.
-- Android ARM64 and ARMv7 native runtime dependencies.
-- APK built through GitHub Actions without Unity licensing.
+## Active jMonkeyEngine project
+- Native Android application using the official jME Android fragment host.
+- OpenGL ES 3 rendering.
+- Procedural height-varied island mesh and ocean.
+- Procedurally placed trees and rocks.
+- First-person camera with on-screen movement stick and touch look.
+- GitHub Actions APK build with JDK 21 and Android SDK 36; no Unity license or local PC required.
 
 ## Build
-Open **Actions → Build KOMARO ISLAND (libGDX Android)**. The workflow installs JDK 17, Android SDK and Gradle, then builds a debug APK artifact.
+Open **Actions → Build KOMARO ISLAND (jMonkeyEngine Android)**. Download the `KOMARO-ISLAND-jMonkeyEngine-Android-APK` artifact after a successful run.
 
 ## Status
-This is an early prototype, not a finished survival game. Terrain height variation, proper collision, optimized instancing/chunk streaming, touch joystick UI, inventory, construction, persistence and multiplayer still need implementation. The older Godot, Unity and web prototypes are retained as reference material; libGDX is the active native direction.
+This is an early playable foundation, not a finished survival game. Inventory, gathering, crafting, building, saving, multiplayer, detailed terrain materials, collision refinement and optimized chunk streaming remain future work.
+
+The older Godot, Unity, web, and libGDX prototypes are retained as reference material. Their automatic Android workflows are disabled.
