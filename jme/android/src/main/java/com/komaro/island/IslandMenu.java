@@ -1,7 +1,12 @@
 package com.komaro.island;
 
 import android.content.Context;
-import android.graphics.Color;\nimport android.graphics.Canvas;\nimport android.graphics.Paint;\nimport android.graphics.Path;\nimport android.graphics.LinearGradient;\nimport android.graphics.Shader;
+import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
@@ -26,7 +31,8 @@ public final class IslandMenu extends FrameLayout {
     private boolean registerMode=true;
     private String currentPage="HOME", serverName="EUROPE 01", selectedServer="eu-01", playerName="";
     private JSONArray servers=new JSONArray(), inventory=new JSONArray(), catalog=new JSONArray();
-    private int currency=1000;\n    private String selectedSkin="default";
+    private int currency=1000;
+    private String selectedSkin="default";
 
     public IslandMenu(Context c,Actions a){super(c);actions=a;setBackgroundColor(bg);showAuth();}
     private int dp(float v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
