@@ -6,8 +6,8 @@ const TREE_COUNT := 700
 const ROCK_COUNT := 220
 
 var rng := RandomNumberGenerator.new()
-var player: CharacterBody3D
-var game_ui: CanvasLayer
+var player: IslandPlayer
+var game_ui: IslandGameUI
 
 func _ready() -> void:
     rng.randomize()
@@ -71,8 +71,8 @@ func _create_terrain() -> void:
             var z0 := -WORLD_SIZE * 0.5 + WORLD_SIZE * float(iz) / GRID
             var x1 := -WORLD_SIZE * 0.5 + WORLD_SIZE * float(ix + 1) / GRID
             var z1 := -WORLD_SIZE * 0.5 + WORLD_SIZE * float(iz + 1) / GRID
-            _terrain_triangle(st, Vector3(x0, _height_at(x0,z0), z0), Vector3(x1, _height_at(x1,z0), z0), Vector3(x1, _height_at(x1,z1), z1))
-            _terrain_triangle(st, Vector3(x0, _height_at(x0,z0), z0), Vector3(x1, _height_at(x1,z1), z1), Vector3(x0, _height_at(x0,z1), z1))
+            _terrain_triangle(st, Vector3(x0, _height_at(x0,z0), z0), Vector3(x1, _height_at(x1,z1), z1), Vector3(x1, _height_at(x1,z0), z0))
+            _terrain_triangle(st, Vector3(x0, _height_at(x0,z0), z0), Vector3(x0, _height_at(x0,z1), z1), Vector3(x1, _height_at(x1,z1), z1))
     st.generate_normals()
     var mesh_instance := MeshInstance3D.new()
     mesh_instance.mesh = st.commit()
@@ -264,18 +264,27 @@ func _create_mine_entrance(origin: Vector3) -> void:
     add_child(darkness)
 
 func _create_player() -> void:
-    player = CharacterBody3D.new()
-    player.set_script(load("res://scripts/player.gd"))
+    player = IslandPlayer.new()
     player.position = Vector3(0, _height_at(0, 0) + 3.0, 0)
+
+    var collision := CollisionShape3D.new()
+    var capsule := CapsuleShape3D.new()
+    capsule.radius = 0.36
+    capsule.height = 1.8
+    collision.shape = capsule
+    collision.position = Vector3(0, 0.9, 0)
+
+    player.add_child(collision)
     add_child(player)
 
 func _create_ui() -> void:
-    game_ui = CanvasLayer.new()
-    game_ui.set_script(load("res://scripts/game_ui.gd"))
+    game_ui = IslandGameUI.new()
     add_child(game_ui)
+
     game_ui.mobile_move_changed.connect(player.set_mobile_move)
     game_ui.gather_requested.connect(_gather_nearest_resource)
     game_ui.build_requested.connect(_show_build_notice)
+    game_ui.jump_requested.connect(player.request_jump)
     game_ui.sway_changed.connect(player.set_sway_enabled)
 
 func _gather_nearest_resource() -> void:
