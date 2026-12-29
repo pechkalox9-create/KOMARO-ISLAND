@@ -55,7 +55,7 @@ func _height_at(x: float, z: float) -> float:
     var nx := x / (WORLD_SIZE * 0.5)
     var nz := z / (WORLD_SIZE * 0.5)
     var radius := sqrt(nx * nx + nz * nz)
-    var island := clamp((1.0 - radius) / 0.32, 0.0, 1.0)
+    var island: float = clampf((1.0 - radius) / 0.32, 0.0, 1.0)
     island = island * island * (3.0 - 2.0 * island)
     var hills := sin(x * 0.006) * 10.0 + cos(z * 0.0045) * 12.0
     var ridges := sin((x + z) * 0.012) * cos(z * 0.009) * 9.0
