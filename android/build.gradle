@@ -3,7 +3,7 @@ plugins { id 'com.android.application' }
 def gdxVersion = project.property('gdxVersion')
 android {
     namespace 'com.komaro.island'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.komaro.island'
         minSdk 23
