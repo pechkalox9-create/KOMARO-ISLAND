@@ -128,6 +128,15 @@ public final class IslandActivity extends FragmentActivity {
             }));
         }catch(Exception e){menu.showMessage("Ошибка покупки.");}
     }
+    private void equip(String item){
+        try{
+            JSONObject body=new JSONObject();body.put("serverId",selectedServer);body.put("itemId",item);
+            GameApi.call(apiUrl,"/api/player/equip","POST",body,token,selectedServer,(result,error)->runOnUiThread(()->{
+                if(error!=null){menu.showMessage("Не удалось надеть предмет: "+error);return;}
+                menu.showMessage("КОСМЕТИКА НАДЕТА");loadPlayer();
+            }));
+        }catch(Exception e){menu.showMessage("Ошибка экипировки.");}
+    }
     private void enterWorld(){
         menu.setVisibility(View.GONE);controls.setVisibility(View.VISIBLE);
         if(game!=null)game.setPaused(false);
