@@ -23,6 +23,17 @@ func _setup_environment() -> void:
     sun.light_energy = 1.15
     sun.shadow_enabled = true
     add_child(sun)
+    var ocean := MeshInstance3D.new()
+    var ocean_mesh := PlaneMesh.new()
+    ocean_mesh.size = Vector2(3600.0, 3600.0)
+    ocean.mesh = ocean_mesh
+    ocean.position.y = -2.2
+    var ocean_mat := StandardMaterial3D.new()
+    ocean_mat.albedo_color = Color(0.035, 0.19, 0.25)
+    ocean_mat.roughness = 0.28
+    ocean_mat.metallic = 0.12
+    ocean.material_override = ocean_mat
+    add_child(ocean)
     var world := WorldEnvironment.new()
     var env := Environment.new()
     env.background_mode = Environment.BG_SKY
@@ -37,11 +48,13 @@ func _setup_environment() -> void:
 func _height_at(x: float, z: float) -> float:
     var nx := x / (WORLD_SIZE * 0.5)
     var nz := z / (WORLD_SIZE * 0.5)
-    var edge := max(abs(nx), abs(nz))
-    var island := clamp(1.0 - edge * edge, 0.0, 1.0)
-    var hills := sin(x * 0.006) * 13.0 + cos(z * 0.0045) * 17.0
-    var ridges := sin((x + z) * 0.012) * cos(z * 0.009) * 8.0
-    return max(-3.0, island * (24.0 + hills + ridges) - 5.0)
+    var radius := sqrt(nx * nx + nz * nz)
+    var island := clamp((1.0 - radius) / 0.32, 0.0, 1.0)
+    island = island * island * (3.0 - 2.0 * island)
+    var hills := sin(x * 0.006) * 10.0 + cos(z * 0.0045) * 12.0
+    var ridges := sin((x + z) * 0.012) * cos(z * 0.009) * 9.0
+    var mountain := pow(max(0.0, 1.0 - sqrt(pow((x - 280.0) / 510.0, 2.0) + pow((z + 180.0) / 470.0, 2.0))), 1.6) * 48.0
+    return max(-3.0, island * (15.0 + hills + ridges + mountain) - 5.0)
 
 func _create_terrain() -> void:
     var st := SurfaceTool.new()
@@ -58,7 +71,7 @@ func _create_terrain() -> void:
     var mesh_instance := MeshInstance3D.new()
     mesh_instance.mesh = st.commit()
     var material := StandardMaterial3D.new()
-    material.albedo_color = Color(0.22, 0.31, 0.19)
+    material.vertex_color_use_as_albedo = true
     material.roughness = 1.0
     mesh_instance.material_override = material
     add_child(mesh_instance)
@@ -71,9 +84,20 @@ func _create_terrain() -> void:
     add_child(body)
 
 func _terrain_triangle(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
-    st.add_vertex(a)
-    st.add_vertex(b)
-    st.add_vertex(c)
+    for vertex in [a, b, c]:
+        st.set_color(_terrain_color(vertex.y))
+        st.add_vertex(vertex)
+
+func _terrain_color(height: float) -> Color:
+    if height < 1.0:
+        return Color(0.68, 0.61, 0.43)
+    if height > 31.0:
+        return Color(0.72, 0.75, 0.76)
+    if height > 21.0:
+        return Color(0.35, 0.36, 0.34)
+    if height > 13.0:
+        return Color(0.23, 0.29, 0.18)
+    return Color(0.25, 0.36, 0.20)
 
 func _scatter_props() -> void:
     # MultiMesh keeps foliage cheap on mid-range Android hardware.
