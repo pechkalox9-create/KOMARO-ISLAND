@@ -26,8 +26,20 @@ public final class GameApi {
                 if(data!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}}
                 int status=c.getResponseCode();InputStream in=status>=400?c.getErrorStream():c.getInputStream();
                 ByteArrayOutputStream buffer=new ByteArrayOutputStream();byte[] chunk=new byte[4096];int count;while((count=in.read(chunk))!=-1)buffer.write(chunk,0,count);
-                String raw=new String(buffer.toByteArray(),StandardCharsets.UTF_8);
-                JSONObject obj=new JSONObject(raw);
+                String raw=new String(buffer.toByteArray(),StandardCharsets.UTF_8).trim();
+                if(raw.isEmpty())throw new IOException("Сервер вернул пустой ответ (HTTP "+status+")");
+                Object parsed;
+                try { parsed=new org.json.JSONTokener(raw).nextValue(); }
+                catch(Exception parseError) {
+                    String preview=raw.length()>140?raw.substring(0,140)+"...":raw;
+                    throw new IOException("Ответ API не является JSON (HTTP "+status+"): "+preview);
+                }
+                if(!(parsed instanceof JSONObject)) {
+                    String preview=String.valueOf(parsed);
+                    if(preview.length()>140)preview=preview.substring(0,140)+"...";
+                    throw new IOException("API вернул текст вместо JSON (HTTP "+status+"): "+preview);
+                }
+                JSONObject obj=(JSONObject)parsed;
                 if(status>=400)throw new IOException(message(obj.optString("error","HTTP "+status)));
                 callback.done(obj,null);
             } catch(Exception e){callback.done(null,e.getMessage()==null?"Ошибка соединения":e.getMessage());}
