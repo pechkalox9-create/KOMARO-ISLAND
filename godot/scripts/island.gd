@@ -7,6 +7,7 @@ const ROCK_COUNT := 220
 
 var rng := RandomNumberGenerator.new()
 var player: CharacterBody3D
+var game_ui: CanvasLayer
 
 func _ready() -> void:
     rng.randomize()
@@ -14,6 +15,7 @@ func _ready() -> void:
     _create_terrain()
     _scatter_props()
     _create_player()
+    _create_ui()
 
 func _setup_environment() -> void:
     var sun := DirectionalLight3D.new()
@@ -131,3 +133,27 @@ func _create_player() -> void:
     player.set_script(load("res://scripts/player.gd"))
     player.position = Vector3(0, _height_at(0, 0) + 3.0, 0)
     add_child(player)
+
+func _create_ui() -> void:
+    game_ui = CanvasLayer.new()
+    game_ui.set_script(load("res://scripts/game_ui.gd"))
+    add_child(game_ui)
+    game_ui.mobile_move_changed.connect(player.set_mobile_move)
+    game_ui.gather_requested.connect(_gather_nearest_resource)
+    game_ui.build_requested.connect(_show_build_notice)
+
+func _gather_nearest_resource() -> void:
+    var space := get_world_3d().direct_space_state
+    var from := player.global_position + Vector3.UP * 1.4
+    var to := from + -player.global_transform.basis.z * 5.0
+    var query := PhysicsRayQueryParameters3D.create(from, to)
+    query.exclude = [player.get_rid()]
+    var hit := space.intersect_ray(query)
+    if hit.is_empty():
+        return
+    var target: Node = hit.collider
+    if target.is_in_group("gatherable"):
+        target.queue_free()
+
+func _show_build_notice() -> void:
+    print("Build mode: construction system is the next gameplay module.")
