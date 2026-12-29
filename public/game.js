@@ -271,6 +271,42 @@ rockInstances.count = rocks.length;
 rockInstances.instanceMatrix.needsUpdate = true;
 scene.add(rockInstances);
 
+// Низкополигональная трава размещается инстансами, чтобы не создавать тысячи отдельных объектов.
+const grassGeo = new THREE.ConeGeometry(0.13, 0.9, 3);
+const grassMat = new THREE.MeshStandardMaterial({ color: 0x587b43, roughness: 1 });
+const grass = new THREE.InstancedMesh(grassGeo, grassMat, 3600);
+let grassCount = 0;
+for (let i = 0; i < 3600; i++) {
+  const angle = random() * Math.PI * 2;
+  const radius = 28 + Math.sqrt(random()) * 290;
+  const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
+  const h = heightAt(x, z), biome = biomeAt(x, z, h);
+  if (!['forest', 'jungle', 'swamp'].includes(biome) || reserved.some(p => Math.hypot(x-p[0],z-p[1]) < 22)) continue;
+  dummy.position.set(x, h + 0.42, z);
+  dummy.rotation.set((random() - 0.5) * 0.2, random() * 6.28, (random() - 0.5) * 0.2);
+  const s = 0.55 + random() * 0.9;
+  dummy.scale.set(s, s, s);
+  dummy.updateMatrix();
+  grass.setMatrixAt(grassCount++, dummy.matrix);
+}
+grass.count = grassCount;
+grass.instanceMatrix.needsUpdate = true;
+scene.add(grass);
+
+// Минеральные выходы у скал: декоративные залежи меди и железа.
+const oreMaterials = [mat(0x9a6b45, 0.8), mat(0x697b80, 0.75)];
+for (let i = 0; i < 72; i++) {
+  const angle = random() * Math.PI * 2, radius = 65 + random() * 245;
+  const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
+  const h = heightAt(x, z);
+  if (biomeAt(x, z, h) === 'beach') continue;
+  const ore = new THREE.Mesh(new THREE.DodecahedronGeometry(1.7 + random() * 1.4, 1), oreMaterials[i % 2]);
+  ore.position.set(x, h + 1.1, z);
+  ore.scale.set(1.15, 0.8, 1);
+  ore.rotation.set(random(), random() * 6.28, random());
+  scene.add(ore);
+}
+
 const player = new THREE.Group();
 const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.8, 1.7, 4, 8), mat(0x405b4a));
 const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), mat(0xd2a984));
